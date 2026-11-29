@@ -8,6 +8,8 @@ const authRoutes = require('./routes/authRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
 const kpiRoutes = require('./routes/kpiRoutes');
 const changeRequestRoutes = require('./routes/changeRequestRoutes');
+const slaRoutes = require('./routes/slaRoutes');
+const feedbackResultsRoutes = require('./routes/feedbackResultsRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 if (!process.env.JWT_SECRET) {
@@ -36,6 +38,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/kpi', kpiRoutes);
 app.use('/api/change-requests', changeRequestRoutes);
+app.use('/api/sla', slaRoutes);
+app.use('/api/feedback', feedbackResultsRoutes);
 // Gülçin'in CSAT ve otomatik SLA izleme modülleri
 require('./services/slaWorker').start();
 

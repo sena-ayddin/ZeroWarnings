@@ -104,6 +104,17 @@ const login = (email, password) => call('POST', '/api/auth/login', { body: { ema
   check('Employee KPI göremez', (await call('GET', '/api/kpi', { token: emp.data.token })).status, 403);
   check('Technician KPI göremez', (await call('GET', '/api/kpi', { token: tech.data.token })).status, 403);
 
+  // --- FCR, SLA uyarıları ve CSAT sonuçları (Sprint 4) ---
+  check('KPI içinde fcr_percent alanı var', kpi.data.kpi.fcr_percent !== undefined, true);
+  check('SLA uyarıları: Technician erişir', (await call('GET', '/api/sla/alerts', { token: tech.data.token })).status, 200);
+  check('SLA uyarıları: alerts bir dizi', Array.isArray((await call('GET', '/api/sla/alerts', { token: admin.data.token })).data.alerts), true);
+  check('SLA uyarıları: Employee erişemez', (await call('GET', '/api/sla/alerts', { token: emp.data.token })).status, 403);
+  check('SLA uyarıları: tokensız erişim', (await call('GET', '/api/sla/alerts')).status, 401);
+  const fbList = await call('GET', '/api/feedback', { token: admin.data.token });
+  check('CSAT sonuçları: Administrator erişir', fbList.status, 200);
+  check('CSAT sonuçları: en az 1 kayıt', fbList.data.count >= 1, true);
+  check('CSAT sonuçları: Technician erişemez', (await call('GET', '/api/feedback', { token: tech.data.token })).status, 403);
+
   console.log(failed ? `\n${failed} test başarısız` : '\nTüm testler geçti');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error('Sunucuya ulaşılamadı:', e.message); process.exit(1); });

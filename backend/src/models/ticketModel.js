@@ -70,6 +70,7 @@ exports.kpiCounts = async (monthStart) => {
        COALESCE(SUM(status IN ('Open','In Progress','Pending')), 0) AS open_tickets,
        COALESCE(SUM(status IN ('Resolved','Closed')), 0) AS resolved_tickets,
        COALESCE(SUM(status IN ('Resolved','Closed') AND resolved_at >= ?), 0) AS resolved_this_month,
+       COALESCE(SUM(status IN ('Resolved','Closed') AND COALESCE(escalation_level, 1) = 1), 0) AS fcr_resolved,
        COALESCE(SUM(status IN ('Resolved','Closed') AND resolved_at IS NOT NULL
                     AND resolution_due_at IS NOT NULL AND resolved_at <= resolution_due_at), 0) AS resolved_on_time,
        COALESCE(SUM(status IN ('Open','In Progress','Pending')

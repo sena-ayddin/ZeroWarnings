@@ -36,11 +36,11 @@ exports.getSummary = async () => {
 // Administrator CSAT list: rating, comment and public ticket reference.
 exports.listResults = async () => {
   const [rows] = await pool.query(
-    `SELECT cf.feedback_id, cf.satisfaction_rating, cf.comments, cf.created_at,
+    `SELECT cf.feedback_id, cf.satisfaction_rating, cf.comments, cf.submitted_at AS created_at,
             t.ticket_number
        FROM Customer_Feedback cf
        INNER JOIN Tickets t ON t.ticket_id = cf.ticket_id
-      ORDER BY cf.created_at DESC, cf.feedback_id DESC`
+      ORDER BY cf.submitted_at DESC, cf.feedback_id DESC`
   );
   return rows;
 };

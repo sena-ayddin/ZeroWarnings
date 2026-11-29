@@ -21,6 +21,9 @@ exports.getKpi = async (req, res, next) => {
     const onTime = num(c.resolved_on_time);
     const overdueOpen = num(c.open_overdue);
 
+    // FCR = escalation_level = 1 ile çözülen biletler / çözülen biletler x 100 (çözülen yoksa null -> N/A)
+    const fcrPercent = resolved > 0 ? round2((num(c.fcr_resolved) / resolved) * 100) : null;
+
     // SLA Compliance = on-time resolved / (resolved + overdue open) * 100
     const denominator = resolved + overdueOpen;
     const slaCompliance =
@@ -48,6 +51,7 @@ exports.getKpi = async (req, res, next) => {
         sla_compliance_percent: slaCompliance,
         mttr_minutes: mttrMinutes,
         mttr_hours: mttrMinutes === null ? null : round2(mttrMinutes / 60),
+        fcr_percent: fcrPercent,
         // CSAT fields required by docs/KPI_CSAT_Formulas.md
         total_feedback: feedbackSummary.total_feedback,
         average_csat: feedbackSummary.average_csat,
