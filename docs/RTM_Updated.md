@@ -32,12 +32,12 @@ The test execution results are recorded in this matrix. Completed, partially ver
 | FR-06 | The system displays a warning when the defined SLA threshold is reached. | TC-05 | SLA warning threshold check | PASS |
 | FR-07 | The system escalates overdue tickets. | TC-06 | SLA deadline violation and escalation status check | PASS |
 | FR-08 | Employees can submit satisfaction ratings after ticket resolution. | TC-11, TC-12 | Valid feedback submission and invalid rating validation | PASS |
-| FR-09 | The system calculates and displays customer satisfaction (CSAT). | TC-13 | Average CSAT calculation verified at model level; API display not available | PARTIAL |
-| FR-10 | The system provides KPI reports and service performance information. | TC-14 | Administrator KPI API verification | PASS |
+| FR-09 | The system calculates and displays customer satisfaction (CSAT). | TC-13 | Administrator KPI API verification of average CSAT | PASS |
+| FR-10 | The system provides KPI reports and service performance information. | TC-14 | Administrator KPI API verification (HTTP 200, 36 ms) | PASS |
 | FR-11 | Important user activities and ticket status changes are recorded in the audit log. | TC-10 | Audit log record verification | PASS |
 | FR-12 | Administrators can monitor ticket management and service performance. | TC-09 | Administrator access and monitoring check | PASS |
 | NFR-01 | The system provides a simple and understandable user interface. | Not Covered | No dedicated usability test case prepared yet. | Not Tested |
-| NFR-02 | Normal operations should respond within 3 seconds under expected usage. | Not Covered | No dedicated performance test case prepared yet. | Not Tested |
+| NFR-02 | Normal operations should respond within 3 seconds under expected usage. | TC-14 (supporting evidence only) | Database EXPLAIN and index checks; single API response-time observation (36 ms). No load test under expected usage. | Not Tested |
 | NFR-03 | Access to system functions is restricted according to user roles. | TC-07, TC-08, TC-09 | Role-based access control verification | PASS |
 | NFR-04 | Ticket and change request records should be accurate and reliable. | Not Covered | No dedicated reliability test case prepared yet. | Not Tested |
 | NFR-05 | The system should have a modular and maintainable structure. | Not Covered | No dedicated maintainability test case prepared yet. | Not Tested |
@@ -50,18 +50,22 @@ The test execution results are recorded in this matrix. Completed, partially ver
 ## 3. Test Case to Requirement Mapping
 
 | Test Case ID | Test Case Description | Related Requirement(s) | Execution Status |
-|---|---|---|
-| TC-01 | SLA resolution deadline calculation during ticket creation | FR-01, FR-05 PASS |
-| TC-02 | SLA duration according to ticket priority | FR-05 PASS |
-| TC-03 | SLA countdown during non-business hours | FR-05 PASS |
-| TC-04 | SLA countdown during business hours | FR-05 PASS |
-| TC-05 | SLA warning at the defined threshold | FR-06 PASS |
-| TC-06 | SLA escalation after deadline | FR-07 PASS |
-| TC-07 | Employee role authorization | NFR-03 PASS |
-| TC-08 | Technician ticket management authorization | FR-03, NFR-03 PASS |
-| TC-09 | Administrator access and monitoring | FR-12, NFR-03 PASS |
-| TC-10 | Audit log recording | FR-11, NFR-08 PASS |
-
+|---|---|---|---|
+| TC-01 | SLA resolution deadline calculation during ticket creation | FR-01, FR-05 | PASS |
+| TC-02 | SLA duration according to ticket priority | FR-05 | PASS |
+| TC-03 | SLA countdown during non-business hours | FR-05 | PASS |
+| TC-04 | SLA countdown during business hours | FR-05 | PASS |
+| TC-05 | SLA warning at the defined threshold | FR-06 | PASS |
+| TC-06 | SLA escalation after deadline | FR-07 | PASS |
+| TC-07 | Employee role authorization | NFR-03 | PASS |
+| TC-08 | Technician ticket management authorization | FR-03, NFR-03 | PASS |
+| TC-09 | Administrator access and monitoring | FR-12, NFR-03 | PASS |
+| TC-10 | Audit log recording | FR-11, NFR-08 | PASS |
+| TC-11 | Successful CSAT feedback submission | FR-08 | PASS |
+| TC-12 | Invalid CSAT rating validation | FR-08 | PASS |
+| TC-13 | Average CSAT calculation through KPI API | FR-09 | PASS |
+| TC-14 | Administrator KPI report API | FR-10 | PASS |
+| TC-15 | Technician ticket status update | FR-03, NFR-03 | PASS |
 ---
 
 ## 4. SLA Verification References
@@ -123,6 +127,7 @@ The following names are based on the SLA service information shared by the devel
 ## 5. Coverage Summary
 
 The current test set contains 15 test cases (TC-01 to TC-15).
+
 The test cases cover the following requirement areas:
 
 - Ticket creation and SLA deadline assignment
@@ -131,12 +136,19 @@ The test cases cover the following requirement areas:
 - SLA warning and escalation behavior
 - Role-based access control
 - Technician ticket management
-- Administrator monitoring
+- Administrator monitoring and KPI reporting
+- Customer satisfaction feedback submission and average CSAT calculation
 - Audit log recording
 
-Requirements marked as "Not Covered" need additional test scenarios in a later verification activity.
+**Execution Summary:**
+- Total test cases: 15
+- Passed: 15
+- Failed: 0
+- Partially verified: 0
 
-Execution status: 14 test cases passed their recorded verification activities, while TC-13 was verified at model level only. The related FR-09 requirement remains partially verified because average CSAT display through an API endpoint was not available. The individual results are recorded in the test case mapping above.---
+All 15 test cases passed their recorded verification activities. TC-13 was initially verified at model level and subsequently confirmed through the administrator KPI API. FR-09 is therefore marked as PASS.
+
+Requirements marked as "Not Covered" remain outside the completed test scope and require additional test scenarios.
 ## 6. Supplementary Backend Smoke Test Execution
 
 **Execution Date:** 18 November 2026  
@@ -185,8 +197,75 @@ The worker recorded 225% elapsed SLA time for the test ticket. Both warning and 
 
 **Result:** All 26 supplementary smoke test checks passed.
 
-**Note:** These smoke tests provide additional implementation-level verification evidence. They do not replace the individual execution of TC-01 to TC-15. Individual test case results are tracked in the mapping above. TC-01, TC-03, and TC-04 passed their targeted verification activities. TC-01 was verified through API and database checks. TC-03 and TC-04 were verified through automated SLA service-level tests.---
+**Note:** These smoke tests provide additional implementation-level verification evidence. They do not replace the individual execution of TC-01 to TC-15. Individual test case results are tracked in the mapping above. TC-01, TC-03, and TC-04 passed their targeted verification activities. TC-01 was verified through API and database checks. TC-03 and TC-04 were verified through automated SLA service-level tests.
+---
+
+## 6.2 CSAT and KPI API Verification
+
+**Execution Date:** 30 November 2026
+
+**Test Environment:**
+- Backend: Express.js REST API
+- Database: MySQL (`helpdesk_db`)
+- Test Tool: Postman
+- Endpoint: `GET /api/kpi`
+- User Role: Administrator
+
+The administrator accessed the KPI endpoint successfully. The API returned HTTP 200 and the following results:
+
+| KPI Metric | Actual Result |
+|---|---:|
+| Total Tickets | 9 |
+| Open Tickets | 4 |
+| Resolved Tickets | 5 |
+| Resolved This Month | 5 |
+| SLA Compliance | 55.56% |
+| MTTR (Minutes) | 0 |
+| MTTR (Hours) | 0 |
+| First Contact Resolution (FCR) | 100% |
+| Total Feedback | 1 |
+| Average CSAT | 5 |
+
+**API Response Timestamp:** 2026-11-30 18:26:02 UTC
+
+**Verification Results:**
+- TC-13: PASS – Average CSAT was returned through the KPI API (`average_csat = 5`).
+- TC-14: PASS – Administrator KPI report was returned successfully with HTTP 200.
+- FR-09: PASS – Average customer satisfaction calculation and API response were verified.
+- FR-10: PASS – KPI reporting endpoint and service performance metrics were verified.
+
+**Result:** The administrator KPI endpoint successfully returned ticket statistics, SLA compliance, MTTR, FCR and CSAT information.
+### 6.2.1 Latest KPI API Performance Check
+
+**Execution Date:** 1 December 2026
+
+**Test Tool:** Postman
+
+**Endpoint:** `GET /api/kpi`
+
+**User Role:** Administrator
+
+**HTTP Status:** 200 OK
+
+**Response Time:** 36 ms
+
+| KPI Metric | Actual Result |
+|---|---:|
+| Total Tickets | 210 |
+| Open Tickets | 65 |
+| Resolved Tickets | 145 |
+| Resolved This Month | 32 |
+| SLA Compliance | 69.05% |
+| MTTR (Minutes) | 25.51 |
+| MTTR (Hours) | 0.43 |
+| First Contact Resolution (FCR) | 80% |
+| Total Feedback | 0 |
+| Average CSAT | null |
+
+**API Response Timestamp:** 2026-12-01 08:31:35 UTC
+
+**Result:** The administrator KPI endpoint returned HTTP 200 successfully. The observed response time was 36 ms, below the 3-second response time target. Average CSAT was null because no feedback records were available in this test dataset.
 
 ## 7. Conclusion
 
-The supplementary backend smoke test was executed successfully, with 26 passed checks and no failures. The completed test results are recorded in the traceability matrix. TC-01, TC-03, and TC-04 passed their targeted SLA verification activities. FR-09 remains partially verified because average CSAT calculation was verified at model level, but API display verification was not available. Requirements marked as Not Covered remain outside the completed test scope.
+The supplementary backend smoke test was executed successfully, with 26 passed checks and no failures. The completed test results are recorded in the traceability matrix. TC-01, TC-03, and TC-04 passed their targeted SLA verification activities. FR-09 was successfully verified through the administrator KPI API, which returned the average CSAT value. Requirements marked as Not Covered remain outside the completed test scope.

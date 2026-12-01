@@ -355,11 +355,10 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 | TC-10 | Audit log recording | PASS |
 | TC-11 | Successful CSAT feedback submission | PASS |
 | TC-12 | Invalid CSAT rating validation | PASS |
-| TC-13 | Average CSAT calculation (model-level only) | PASS* |
+| TC-13 | Average CSAT calculation through KPI API | PASS |
 | TC-14 | Administrator KPI report API | PASS |
 | TC-15 | Technician ticket status update | PASS |
 
-*Note: TC-13 PASS indicates model-level verification only. API-level average CSAT display remains unverified.*
 
 ---
 
@@ -393,23 +392,21 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 
 ### TC-13 - Average CSAT Calculation
 
-**Test Input:** Existing customer feedback records.
+**Test Input:** Administrator account accessing GET /api/kpi.
 
-**Expected Result:** The feedback model should return the total feedback count and average satisfaction rating.
+**Expected Result:** The API should return the total feedback count and average customer satisfaction rating.
 
-**Actual Result:** The feedback model returned total_feedback = 1 and average_csat = 5. The calculation was verified directly through the model function. No dedicated API endpoint for displaying the average CSAT was found.
+**Actual Result:** The API returned HTTP 200 successfully. The response included total_feedback = 1 and average_csat = 5. This confirmed that the average CSAT value was calculated and returned through the KPI API endpoint. The response was generated on 30 November 2026 at 18:26:02 UTC.
 
-**Status:** PASS (model-level verification only)
-
-**Note:** The calculation function works, but API-level display of the average CSAT remains unverified.
+**Status:** PASS
 
 ### TC-14 - Administrator KPI Report API
 
 **Test Input:** Administrator account accessing GET /api/kpi.
 
-**Expected Result:** The administrator should receive the KPI report successfully.
+**Expected Result:** The administrator should receive the KPI report successfully, including ticket statistics, SLA compliance, MTTR, FCR and CSAT metrics.
 
-**Actual Result:** The API returned HTTP 200. The response included total_tickets = 5, open_tickets = 3, resolved_tickets = 2, sla_compliance_percent = 50, and MTTR information.
+ **Actual Result:** The administrator KPI API returned HTTP 200 successfully. The latest Postman test returned total_tickets = 210, open_tickets = 65, resolved_tickets = 145, resolved_this_month = 32, sla_compliance_percent = 69.05, mttr_minutes = 25.51, mttr_hours = 0.43, fcr_percent = 80, total_feedback = 0 and average_csat = null. The observed API response time was 36 ms, which is below the 3-second performance target. Average CSAT was null because no feedback records were available in this test dataset.
 
 **Status:** PASS
 
@@ -427,7 +424,7 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 
 - TC-11: PASS
 - TC-12: PASS
-- TC-13: PASS (model-level verification)
+- TC-13: PASS (KPI API verification, average_csat = 5, HTTP 200)
 - TC-14: PASS
 - TC-15: PASS
 
@@ -506,4 +503,4 @@ The worker calculated 225% elapsed SLA time for the test ticket. It recorded bot
 **Note:** These results provide supplementary backend verification evidence and do not replace individual test cases. TC-01, TC-03, and TC-04 passed their targeted SLA verification checks using API, database, and service-level tests.
 ## 7. Conclusion
 
-The IEEE 1012 test activities for WP-08 have been completed and documented. TC-01 to TC-12 and TC-14 to TC-15 passed their recorded verification activities. TC-13 was verified at model level only; no API endpoint for average CSAT display was available. TC-01 was verified through API and database checks, while TC-03 and TC-04 were verified through automated SLA service-level tests. The supplementary backend smoke tests passed all 26 checks. The SLA warning and escalation verification also passed.
+The IEEE 1012 test activities for WP-08 have been completed and documented. TC-01 to TC-15 passed their recorded verification activities. TC-13 was initially verified at model level and was subsequently confirmed through the administrator KPI API, which returned average_csat = 5 with HTTP 200. TC-14 was also successfully verified through the KPI API, returning the latest ticket statistics, SLA compliance, MTTR, FCR and CSAT metrics. TC-01 was verified through API and database checks, while TC-03 and TC-04 were verified through automated SLA service-level tests. The supplementary backend smoke tests passed all 26 checks. The SLA warning and escalation verification also passed.
