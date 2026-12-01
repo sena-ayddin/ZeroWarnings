@@ -398,6 +398,8 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 
 **Actual Result:** The API returned HTTP 200 successfully. The response included total_feedback = 1 and average_csat = 5. This confirmed that the average CSAT value was calculated and returned through the KPI API endpoint. The response was generated on 30 November 2026 at 18:26:02 UTC.
 
+**Evidence:** [Postman CSAT/KPI screenshot](evidence/WP-08/Postman_CSAT_KPI_2026-12-01_001610.png)
+
 **Status:** PASS
 
 ### TC-14 - Administrator KPI Report API
@@ -407,6 +409,8 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 **Expected Result:** The administrator should receive the KPI report successfully, including ticket statistics, SLA compliance, MTTR, FCR and CSAT metrics.
 
  **Actual Result:** The administrator KPI API returned HTTP 200 successfully. The latest Postman test returned total_tickets = 210, open_tickets = 65, resolved_tickets = 145, resolved_this_month = 32, sla_compliance_percent = 69.05, mttr_minutes = 25.51, mttr_hours = 0.43, fcr_percent = 80, total_feedback = 0 and average_csat = null. The observed API response time was 36 ms, which is below the 3-second performance target. Average CSAT was null because no feedback records were available in this test dataset.
+
+**Evidence:** [Postman KPI API screenshot](evidence/WP-08/Postman_KPI_API_2026-12-01_113317.png)
 
 **Status:** PASS
 
