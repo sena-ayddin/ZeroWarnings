@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Change Requests (FR-04) | IT Service Desk</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f3f6fb;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      display: flex;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #0f2147;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding: 24px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      padding-left: 8px;
+    }
+
+    .brand svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: #3b82f6;
+      stroke-width: 2;
+    }
+
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-header {
+      height: 64px;
+      background-color: #f3f6fb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+    }
+
+    .header-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .logout-btn {
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 8px 40px 40px 40px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .btn-new {
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .full-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .table-base {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .table-base th {
+      text-align: left;
+      padding: 12px 14px;
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table-base td {
+      padding: 14px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      vertical-align: top;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .status-approved {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .decision-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-approve {
+      padding: 6px 12px;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-approve:hover {
+      background: #15803d;
+    }
+
+    .btn-reject {
+      padding: 6px 12px;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reject:hover {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        IT Service Desk
+      </div>
+      <nav>
+        <a href="index.html" class="nav-item">🏠 Home</a>
+        <a href="create-ticket.html" class="nav-item">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item active">🔄 Change Requests</a>
+        <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
+        <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
+        <a href="feedback.html" class="nav-item">⭐ Feedback / Survey</a>
+        <a href="login.html" class="nav-item">🔑 Sign In</a>
+      </nav>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-header">
+        <span class="header-label">Change Management Board (FR-04)</span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span id="userDisplay" style="font-size: 13px; font-weight: 600; color: #334155;"></span>
+          <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="header-row">
+          <div>
+            <h1 class="page-title">Change Requests</h1>
+            <p class="page-subtitle">Track submitted change requests, risk/impact assessments, and approval status.</p>
+          </div>
+          <a href="create-ticket.html" class="btn-new">+ New Change Request</a>
+        </div>
+
+        <div class="full-card">
+          <table class="table-base">
+            <thead>
+              <tr>
+                <th>ID / Code</th>
+                <th>Title & Justification</th>
+                <th>Impact</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th id="adminActionHeader">Administrator Approval</th>
+              </tr>
+            </thead>
+            <tbody id="crTableBody">
+              <tr>
+                <td colspan="6" style="color: #64748b;">Loading change requests...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    function isAdministrator(user) {
+      const role = (user.role || "").toLowerCase();
+      return role.includes("admin");
+    }
+
+    function getStatusBadge(status) {
+      const s = (status || "Pending").toLowerCase();
+      if (s.includes("approv")) return `<span class="status-pill status-approved">${status}</span>`;
+      if (s.includes("reject")) return `<span class="status-pill status-rejected">${status}</span>`;
+      return `<span class="status-pill status-pending">${status || "Pending"}</span>`;
+    }
+
+    async function handleDecision(id, decision) {
+      try {
+        await decideChangeRequestAPI(id, decision);
+        await loadChangeRequests();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    async function loadChangeRequests() {
+      if (!getAuthToken()) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const displayName = user.name || user.full_name || user.email || "";
+      document.getElementById("userDisplay").innerText = user.role ? `${displayName} (${user.role})` : displayName;
+
+      const isAdmin = isAdministrator(user);
+      document.getElementById("adminActionHeader").style.display = isAdmin ? "" : "none";
+
+      const tbody = document.getElementById("crTableBody");
+      try {
+        const list = await getChangeRequestsAPI();
+        tbody.innerHTML = "";
+
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" style="color: #64748b;">No change requests submitted yet.</td></tr>`;
+          return;
+        }
+
+        list.forEach(item => {
+          const code = item.cr_number || item.ticket_number || `#${item.id}`;
+          const status = item.status || "Pending";
+          const isPending = status.toLowerCase().includes("pend");
+
+          let adminCell = "";
+          if (isAdmin) {
+            if (isPending) {
+              adminCell = `
+                <td>
+                  <div class="decision-btns">
+                    <button type="button" class="btn-approve" onclick="handleDecision(${item.id}, 'approve')">Onayla</button>
+                    <button type="button" class="btn-reject" onclick="handleDecision(${item.id}, 'reject')">Reddet</button>
+                  </div>
+                </td>`;
+            } else {
+              adminCell = `<td style="font-size: 12px; color: #64748b;">Completed</td>`;
+            }
+          }
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${code}</strong></td>
+            <td>
+              <strong>${item.title || "-"}</strong>
+              <div style="font-size: 12px; color: #64748b; margin-top: 4px;">${item.justification || item.description || ""}</div>
+            </td>
+            <td>${item.impact || "-"}</td>
+            <td>${item.risk || "-"}</td>
+            <td>${getStatusBadge(status)}</td>
+            ${adminCell}
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" style="color: #dc2626;">${error.message}</td></tr>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadChangeRequests);
+  </script>
+</body>
+</html>

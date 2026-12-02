@@ -157,65 +157,25 @@
       color: #0f172a;
     }
 
-    .panels-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-bottom: 24px;
+    .metric-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
     }
 
-    .panel-card {
+    .panel-card, .full-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 24px;
+      margin-bottom: 24px;
     }
 
     .panel-title {
       font-size: 16px;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 20px;
-    }
-
-    .progress-list {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .progress-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-      color: #334155;
-    }
-
-    .progress-row span {
-      width: 170px;
-    }
-
-    .progress-track {
-      flex: 1;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 4px;
-      margin: 0 16px;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: #2563eb;
-      border-radius: 4px;
-    }
-
-    .progress-pct {
-      font-weight: 700;
-      color: #0f172a;
-      width: 40px;
-      text-align: right;
+      margin-bottom: 16px;
     }
 
     .table-base {
@@ -226,7 +186,7 @@
 
     .table-base th {
       text-align: left;
-      padding: 12px 16px;
+      padding: 12px 14px;
       background-color: #f8fafc;
       color: #475569;
       font-weight: 600;
@@ -234,7 +194,7 @@
     }
 
     .table-base td {
-      padding: 14px 16px;
+      padding: 13px 14px;
       border-bottom: 1px solid #f1f5f9;
       color: #334155;
     }
@@ -254,12 +214,49 @@
       font-weight: 600;
     }
 
-    .full-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 24px;
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-status {
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-progress {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .btn-progress:hover {
+      background: #dbeafe;
+    }
+
+    .btn-resolved {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .btn-resolved:hover {
+      background: #dcfce7;
+    }
+
+    .btn-closed {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .btn-closed:hover {
+      background: #e2e8f0;
     }
 
     .escalation-box {
@@ -293,9 +290,9 @@
       <nav>
         <a href="index.html" class="nav-item">🏠 Home</a>
         <a href="create-ticket.html" class="nav-item">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item">🔄 Change Requests</a>
         <a href="dashboard.html" class="nav-item active">📋 My Tickets</a>
         <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
-        <a href="dashboard.html" class="nav-item">⏱️ KPI Reports</a>
         <a href="feedback.html" class="nav-item">⭐ Feedback / Survey</a>
         <a href="login.html" class="nav-item">🔑 Sign In</a>
       </nav>
@@ -303,7 +300,7 @@
 
     <div class="main-wrapper">
       <header class="top-header">
-        <span class="header-label">Service Desk Workspace</span>
+        <span class="header-label">Service Desk Workspace (ISO/IEC 25010 Usability)</span>
         <div style="display: flex; align-items: center; gap: 14px;">
           <span id="userDisplay" style="font-size: 13px; font-weight: 600; color: #334155;"></span>
           <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
@@ -312,63 +309,53 @@
 
       <main class="content">
         <h1 class="page-title">Service Desk Dashboard</h1>
-        <p class="page-subtitle">Ticket overview, SLA deadlines and quality performance</p>
+        <p class="page-subtitle">Live KPI metrics, SLA countdowns, and ticket status management</p>
 
         <div class="metrics-grid">
           <div class="metric-card">
             <div class="metric-label">Total Tickets</div>
-            <div class="metric-val" id="totalTicketsCount">0</div>
+            <div class="metric-val" id="kpiTotalTickets">-</div>
+            <div class="metric-sub" id="kpiOpenTickets">Open / Active: -</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Resolved / Closed</div>
-            <div class="metric-val" id="resolvedTicketsCount">0</div>
+            <div class="metric-label">SLA Compliance Rate</div>
+            <div class="metric-val" id="kpiSlaCompliance">-</div>
+            <div class="metric-sub" id="kpiBreachedCount">Breached: -</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">SLA Compliance</div>
-            <div class="metric-val" id="slaComplianceVal">100%</div>
+            <div class="metric-label">Avg. Resolution Time</div>
+            <div class="metric-val" id="kpiAvgResolution">-</div>
+            <div class="metric-sub" id="kpiResolvedCount">Resolved / Closed: -</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Active Alerts</div>
-            <div class="metric-val" id="activeAlertsCount">0</div>
+            <div class="metric-label">CSAT Average Score</div>
+            <div class="metric-val" id="kpiCsatScore">-</div>
+            <div class="metric-sub" id="kpiSurveyCount">Total Surveys: -</div>
           </div>
         </div>
 
-        <div class="panels-grid">
-          <div class="panel-card">
-            <div class="panel-title">SLA Performance</div>
-            <div class="progress-list">
-              <div class="progress-row">
-                <span>Within SLA</span>
-                <div class="progress-track"><div class="progress-bar" style="width: 96%;"></div></div>
-                <div class="progress-pct">96%</div>
-              </div>
-              <div class="progress-row">
-                <span>First response on time</span>
-                <div class="progress-track"><div class="progress-bar" style="width: 91%;"></div></div>
-                <div class="progress-pct">91%</div>
-              </div>
-              <div class="progress-row">
-                <span>Resolved within target</span>
-                <div class="progress-track"><div class="progress-bar" style="width: 89%;"></div></div>
-                <div class="progress-pct">89%</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-title">SLA Alerts</div>
-            <table class="table-base">
-              <tbody id="slaAlertsBody">
-                <tr>
-                  <td colspan="3" style="color: #64748b;">Loading SLA status...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="panel-card">
+          <div class="panel-title">Live SLA Alerts (GET /api/sla/alerts)</div>
+          <table class="table-base">
+            <thead>
+              <tr>
+                <th>Ticket Number</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Remaining Time</th>
+                <th>SLA Status</th>
+              </tr>
+            </thead>
+            <tbody id="slaAlertsBody">
+              <tr>
+                <td colspan="5" style="color: #64748b;">Loading live SLA alerts...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="full-card">
-          <div class="panel-title">Active Tickets</div>
+          <div class="panel-title">Support Tickets</div>
           <table class="table-base">
             <thead>
               <tr>
@@ -379,11 +366,12 @@
                 <th>SLA Remaining</th>
                 <th>SLA Status</th>
                 <th>Status</th>
+                <th id="actionsHeader">Technician Actions</th>
               </tr>
             </thead>
             <tbody id="ticketListBody">
               <tr>
-                <td colspan="7" style="color: #64748b;">Loading tickets from server...</td>
+                <td colspan="8" style="color: #64748b;">Loading tickets from server...</td>
               </tr>
             </tbody>
           </table>
@@ -400,61 +388,143 @@
   <script src="js/api.js"></script>
   <script>
     function formatMinutes(minutes) {
-      if (minutes === null || minutes === undefined) return "N/A";
-      if (minutes <= 0) return "00:00 (Breached)";
-      const hrs = String(Math.floor(minutes / 60)).padStart(2, "0");
-      const mins = String(minutes % 60).padStart(2, "0");
-      return `${hrs}h ${mins}m`;
+      if (minutes === null || minutes === undefined || isNaN(minutes)) return "N/A";
+      const roundedMinutes = Math.floor(Number(minutes));
+      if (roundedMinutes <= 0) return "00:00 (Breached)";
+      const hrs = String(Math.floor(roundedMinutes / 60)).padStart(2, "0");
+      const mins = String(roundedMinutes % 60).padStart(2, "0");
+      return `${hrs}h ${mins}m (${roundedMinutes} min)`;
     }
 
     function getSlaBadgeClass(slaStatus) {
-      if (slaStatus === "ESCALATED") return "badge-escalated";
+      if (slaStatus === "ESCALATED" || slaStatus === "BREACHED") return "badge-escalated";
       if (slaStatus === "WARNING") return "badge-warning";
       return "badge-ontrack";
     }
 
-    async function loadDashboardTickets() {
+    function isTechnicianOrAdmin(user) {
+      const role = (user.role || "").toLowerCase();
+      return role.includes("tech") || role.includes("admin") || role.includes("teknisyen");
+    }
+
+    async function changeTicketStatus(ticketId, newStatus) {
+      try {
+        await updateTicketStatusAPI(ticketId, newStatus);
+        await loadDashboardData();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    async function loadKPICards() {
+      try {
+        const kpi = await getKPIAPI();
+        const total = kpi.total_tickets ?? kpi.totalTickets ?? "-";
+        const open = kpi.open_tickets ?? kpi.openTickets ?? kpi.active_tickets ?? "-";
+        const resolved = kpi.resolved_tickets ?? kpi.resolvedTickets ?? kpi.closed_tickets ?? "-";
+        const breached = kpi.breached_tickets ?? kpi.sla_breached ?? 0;
+
+        let compliance = kpi.sla_compliance_rate ?? kpi.slaComplianceRate ?? kpi.sla_compliance;
+        if (compliance !== undefined && compliance !== null) {
+          compliance = typeof compliance === "number" ? `${Math.round(compliance)}%` : compliance;
+        } else {
+          compliance = "100%";
+        }
+
+        let avgRes = kpi.avg_resolution_minutes ?? kpi.avgResolutionMinutes ?? kpi.mttr_minutes;
+        if (avgRes !== undefined && avgRes !== null && !isNaN(avgRes)) {
+          avgRes = `${Math.floor(Number(avgRes))} min`;
+        } else {
+          avgRes = kpi.avg_resolution_time || "N/A";
+        }
+
+        const csat = kpi.avg_csat ?? kpi.csat_score ?? kpi.average_rating;
+        const surveyCount = kpi.total_feedbacks ?? kpi.feedback_count ?? 0;
+
+        document.getElementById("kpiTotalTickets").innerText = total;
+        document.getElementById("kpiOpenTickets").innerText = `Open / Active: ${open}`;
+        document.getElementById("kpiSlaCompliance").innerText = compliance;
+        document.getElementById("kpiBreachedCount").innerText = `SLA Breached: ${breached}`;
+        document.getElementById("kpiAvgResolution").innerText = avgRes;
+        document.getElementById("kpiResolvedCount").innerText = `Resolved / Closed: ${resolved}`;
+        document.getElementById("kpiCsatScore").innerText = csat ? `${Number(csat).toFixed(1)} / 5` : "N/A";
+        document.getElementById("kpiSurveyCount").innerText = `Total Surveys: ${surveyCount}`;
+      } catch (err) {
+        console.error("KPI fetch error:", err);
+      }
+    }
+
+    async function loadLiveSlaAlerts() {
+      const alertsBody = document.getElementById("slaAlertsBody");
+      try {
+        const alerts = await getSlaAlertsAPI();
+        alertsBody.innerHTML = "";
+
+        if (!alerts || alerts.length === 0) {
+          alertsBody.innerHTML = '<tr><td colspan="5" style="color: #64748b;">No active SLA warnings or breaches.</td></tr>';
+          return;
+        }
+
+        alerts.forEach(item => {
+          const rawMin = item.sla?.remainingMinutes ?? item.remainingMinutes ?? item.remaining_minutes;
+          const slaStatus = item.sla?.slaStatus ?? item.slaStatus ?? item.sla_status ?? "WARNING";
+          const badgeClass = getSlaBadgeClass(slaStatus);
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${item.ticket_number || "-"}</strong></td>
+            <td>${item.title || "-"}</td>
+            <td>${item.priority || "-"}</td>
+            <td class="${badgeClass}">${formatMinutes(rawMin)}</td>
+            <td class="${badgeClass}">${slaStatus}</td>
+          `;
+          alertsBody.appendChild(row);
+        });
+      } catch (err) {
+        alertsBody.innerHTML = '<tr><td colspan="5" style="color: #dc2626;">Could not load live SLA alerts.</td></tr>';
+      }
+    }
+
+    async function loadDashboardData() {
       if (!getAuthToken()) {
         window.location.href = "login.html";
         return;
       }
 
       const user = JSON.parse(localStorage.getItem("user") || "{}");
-      if (user.full_name) {
-        document.getElementById("userDisplay").innerText = user.full_name;
-      }
+      const displayName = user.name || user.full_name || user.email || "";
+      document.getElementById("userDisplay").innerText = user.role ? `${displayName} (${user.role})` : displayName;
+
+      const canManageStatus = isTechnicianOrAdmin(user);
+      document.getElementById("actionsHeader").style.display = canManageStatus ? "" : "none";
+
+      await Promise.all([loadKPICards(), loadLiveSlaAlerts()]);
 
       try {
         const tickets = await getTicketsAPI();
         const tbody = document.getElementById("ticketListBody");
-        const alertsBody = document.getElementById("slaAlertsBody");
-
-        document.getElementById("totalTicketsCount").innerText = tickets.length;
-
-        const resolvedCount = tickets.filter(t => t.status === "Resolved" || t.status === "Closed").length;
-        document.getElementById("resolvedTicketsCount").innerText = resolvedCount;
-
-        const alertTickets = tickets.filter(t => t.sla && (t.sla.slaStatus === "WARNING" || t.sla.slaStatus === "ESCALATED"));
-        document.getElementById("activeAlertsCount").innerText = alertTickets.length;
-
-        if (tickets.length > 0) {
-          const compliant = tickets.filter(t => !t.sla || t.sla.slaStatus !== "ESCALATED").length;
-          document.getElementById("slaComplianceVal").innerText = Math.round((compliant / tickets.length) * 100) + "%";
-        }
-
         tbody.innerHTML = "";
-        alertsBody.innerHTML = "";
 
         if (tickets.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" style="color: #64748b;">No tickets found.</td></tr>';
-          alertsBody.innerHTML = '<tr><td colspan="3" style="color: #64748b;">No active SLA alerts.</td></tr>';
+          tbody.innerHTML = `<tr><td colspan="${canManageStatus ? 8 : 7}" style="color: #64748b;">No tickets found.</td></tr>`;
           return;
         }
 
         tickets.forEach(item => {
+          const tid = item.ticket_id ?? item.id ?? item.ticket_number;
           const remaining = item.sla ? formatMinutes(item.sla.remainingMinutes) : "N/A";
           const slaStatus = item.sla ? item.sla.slaStatus : "ON_TRACK";
           const badgeClass = getSlaBadgeClass(slaStatus);
+
+          const actionCell = canManageStatus
+            ? `<td>
+                <div class="action-btns">
+                  <button type="button" class="btn-status btn-progress" onclick="changeTicketStatus('${tid}', 'In Progress')">İşleme Al</button>
+                  <button type="button" class="btn-status btn-resolved" onclick="changeTicketStatus('${tid}', 'Resolved')">Çözüldü</button>
+                  <button type="button" class="btn-status btn-closed" onclick="changeTicketStatus('${tid}', 'Closed')">Kapat</button>
+                </div>
+              </td>`
+            : "";
 
           const row = document.createElement("tr");
           row.innerHTML = `
@@ -464,24 +534,10 @@
             <td>${item.priority}</td>
             <td class="${badgeClass}">${remaining}</td>
             <td class="${badgeClass}">${slaStatus}</td>
-            <td>${item.status}</td>
+            <td><strong>${item.status}</strong></td>
+            ${actionCell}
           `;
           tbody.appendChild(row);
-        });
-
-        const topAlerts = tickets.slice(0, 3);
-        topAlerts.forEach(item => {
-          const remaining = item.sla ? formatMinutes(item.sla.remainingMinutes) : "N/A";
-          const slaStatus = item.sla ? item.sla.slaStatus : "ON_TRACK";
-          const badgeClass = getSlaBadgeClass(slaStatus);
-
-          const alertRow = document.createElement("tr");
-          alertRow.innerHTML = `
-            <td><strong>${item.ticket_number}</strong></td>
-            <td class="${badgeClass}">${remaining}</td>
-            <td class="${badgeClass}">${slaStatus}</td>
-          `;
-          alertsBody.appendChild(alertRow);
         });
 
         const escalatedTicket = tickets.find(t => t.sla && t.sla.slaStatus === "ESCALATED");
@@ -489,13 +545,15 @@
           document.getElementById("escalationBox").style.display = "block";
           document.getElementById("escalationText").innerHTML =
             `<strong>${escalatedTicket.ticket_number}</strong> | SLA breach / escalation detected | Status: ${escalatedTicket.status}`;
+        } else {
+          document.getElementById("escalationBox").style.display = "none";
         }
       } catch (error) {
         console.error("Dashboard load error:", error);
       }
     }
 
-    window.addEventListener("DOMContentLoaded", loadDashboardTickets);
+    window.addEventListener("DOMContentLoaded", loadDashboardData);
   </script>
 </body>
 </html>

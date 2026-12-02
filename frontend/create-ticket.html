@@ -241,8 +241,24 @@
 
     .text-area {
       resize: vertical;
-      min-height: 100px;
+      min-height: 95px;
       line-height: 1.5;
+    }
+
+    .cr-fields-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .cr-fields-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 14px;
     }
 
     .upload-container {
@@ -384,9 +400,9 @@
       <nav>
         <a href="index.html" class="nav-item">🏠 Home</a>
         <a href="create-ticket.html" class="nav-item active">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item">🔄 Change Requests</a>
         <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
         <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
-        <a href="dashboard.html" class="nav-item">⏱️ KPI Reports</a>
         <a href="feedback.html" class="nav-item">⭐ Feedback / Survey</a>
         <a href="login.html" class="nav-item">🔑 Sign In</a>
       </nav>
@@ -462,6 +478,36 @@
                 <textarea class="text-area" id="descInput" placeholder="Provide detailed information about the issue or change request..." required></textarea>
               </div>
 
+              <!-- Change Request secildiginde acilan Gerekce, Etki ve Risk alanlari (FR-04) -->
+              <div class="cr-fields-box" id="crFieldsBox">
+                <div class="cr-fields-title">Change Request Assessment Details (FR-04)</div>
+
+                <div class="field-group">
+                  <label>Justification (Gerekçe) <span class="req">*</span></label>
+                  <textarea class="text-area" id="justificationInput" style="min-height: 75px;" placeholder="Explain why this change is needed (business/operational reason)..."></textarea>
+                </div>
+
+                <div class="two-cols">
+                  <div class="field-group" style="margin-bottom: 0;">
+                    <label>Impact (Etki) <span class="req">*</span></label>
+                    <select class="select-input" id="impactSelect">
+                      <option value="Low">Low (Single User / Minimal)</option>
+                      <option value="Medium" selected>Medium (Department / Team)</option>
+                      <option value="High">High (Organization-wide)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group" style="margin-bottom: 0;">
+                    <label>Risk Level (Risk) <span class="req">*</span></label>
+                    <select class="select-input" id="riskSelect">
+                      <option value="Low">Low (Standard Change)</option>
+                      <option value="Medium" selected>Medium (Requires Testing)</option>
+                      <option value="High">High (Service Downtime Risk)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
               <div class="field-group">
                 <label>Attachment (Optional)</label>
                 <div class="upload-container">
@@ -472,7 +518,7 @@
               </div>
 
               <div class="form-buttons">
-                <button type="button" class="btn-cancel" onclick="document.getElementById('ticketForm').reset()">Cancel</button>
+                <button type="button" class="btn-cancel" onclick="resetFormState()">Cancel</button>
                 <button type="button" class="btn-submit" onclick="submitTicket()">Submit Ticket</button>
               </div>
             </form>
@@ -525,19 +571,27 @@
         return;
       }
       const user = JSON.parse(localStorage.getItem("user") || "{}");
-      if (user.full_name) {
-        document.getElementById("userDisplay").innerText = user.full_name;
+      if (user.name || user.full_name) {
+        document.getElementById("userDisplay").innerText = user.name || user.full_name;
       }
     });
 
     function selectType(val) {
+      const crBox = document.getElementById("crFieldsBox");
       if (val === "Incident") {
         document.getElementById("incBox").className = "type-box active";
         document.getElementById("chgBox").className = "type-box";
+        crBox.style.display = "none";
       } else {
         document.getElementById("incBox").className = "type-box";
         document.getElementById("chgBox").className = "type-box active";
+        crBox.style.display = "block";
       }
+    }
+
+    function resetFormState() {
+      document.getElementById("ticketForm").reset();
+      selectType("Incident");
     }
 
     function changePriority() {
@@ -575,17 +629,47 @@
         return;
       }
 
+      if (requestType === "Change Request") {
+        const justification = document.getElementById("justificationInput").value.trim();
+        const impact = document.getElementById("impactSelect").value;
+        const risk = document.getElementById("riskSelect").value;
+
+        if (!justification) {
+          alert("Please provide a Justification for the Change Request.");
+          return;
+        }
+
+        const crPayload = {
+          title: title,
+          description: description,
+          category: category,
+          priority: priority,
+          justification: justification,
+          impact: impact,
+          risk: risk
+        };
+
+        try {
+          await createChangeRequestAPI(crPayload);
+          alert("Change Request has been successfully submitted!");
+          window.location.href = "change-requests.html";
+        } catch (error) {
+          alert(error.message);
+        }
+        return;
+      }
+
       const payload = {
         title: title,
         description: description,
         category: category,
-        request_type: requestType,
+        request_type: "Incident",
         priority: priority
       };
 
       try {
         await createTicketAPI(payload);
-        alert("Support ticket has been successfully created!");
+        alert("Incident ticket has been successfully created!");
         window.location.href = "dashboard.html";
       } catch (error) {
         alert(error.message);

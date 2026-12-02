@@ -70,6 +70,11 @@
       font-weight: 500;
     }
 
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
     .nav-item.active {
       background-color: #2563eb;
       color: #ffffff;
@@ -218,9 +223,9 @@
       <nav>
         <a href="index.html" class="nav-item">🏠 Home</a>
         <a href="create-ticket.html" class="nav-item">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item">🔄 Change Requests</a>
         <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
         <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
-        <a href="dashboard.html" class="nav-item">⏱️ KPI Reports</a>
         <a href="feedback.html" class="nav-item active">⭐ Feedback / Survey</a>
         <a href="login.html" class="nav-item">🔑 Sign In</a>
       </nav>
@@ -229,7 +234,10 @@
     <div class="main-wrapper">
       <header class="top-header">
         <span style="font-size: 14px; font-weight: 500; color: #475569;">Customer Satisfaction Portal (ISO 9001 Clause 9.1.2)</span>
-        <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span id="userDisplay" style="font-size: 13px; font-weight: 600; color: #334155;"></span>
+          <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        </div>
       </header>
 
       <main class="content">
@@ -299,6 +307,11 @@
         return;
       }
 
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      if (user.name || user.full_name) {
+        document.getElementById("userDisplay").innerText = user.name || user.full_name;
+      }
+
       const selectEl = document.getElementById("resolvedTicketSelect");
       try {
         const tickets = await getTicketsAPI();
@@ -312,7 +325,7 @@
 
         eligible.forEach(ticket => {
           const opt = document.createElement("option");
-          opt.value = ticket.id;
+          opt.value = ticket.ticket_number;
           opt.text = `${ticket.ticket_number} - ${ticket.title} (${ticket.status})`;
           selectEl.appendChild(opt);
         });
@@ -322,8 +335,8 @@
     }
 
     async function sendCSAT() {
-      const ticketId = document.getElementById("resolvedTicketSelect").value;
-      if (!ticketId) {
+      const ticketNumber = document.getElementById("resolvedTicketSelect").value;
+      if (!ticketNumber) {
         alert("Please select a valid Resolved or Closed ticket.");
         return;
       }
@@ -339,7 +352,7 @@
       };
 
       try {
-        await submitFeedbackAPI(ticketId, payload);
+        await submitFeedbackAPI(ticketNumber, payload);
         alert("Your feedback has been recorded successfully. Thank you!");
         window.location.href = "dashboard.html";
       } catch (error) {

@@ -175,18 +175,18 @@
     <div class="quick-accounts">
       <div class="quick-title">Seed Accounts (Click to Autofill)</div>
       <div class="quick-btns">
-        <button type="button" class="quick-btn" onclick="fillAccount('ahmet@iku.edu.tr')">Employee</button>
-        <button type="button" class="quick-btn" onclick="fillAccount('mehmet@iku.edu.tr')">Technician</button>
-        <button type="button" class="quick-btn" onclick="fillAccount('elif@iku.edu.tr')">Admin</button>
+        <button type="button" class="quick-btn" onclick="fillAccount('ahmet@iku.edu.tr', 'Emp123!')">Employee</button>
+        <button type="button" class="quick-btn" onclick="fillAccount('mehmet@iku.edu.tr', 'Tech123!')">Technician</button>
+        <button type="button" class="quick-btn" onclick="fillAccount('elif@iku.edu.tr', 'Admin123!')">Admin</button>
       </div>
     </div>
   </div>
 
   <script src="js/api.js"></script>
   <script>
-    function fillAccount(email) {
+    function fillAccount(email, password) {
       document.getElementById("emailInput").value = email;
-      document.getElementById("passwordInput").value = "123456";
+      document.getElementById("passwordInput").value = password;
     }
 
     async function handleLogin(event) {
