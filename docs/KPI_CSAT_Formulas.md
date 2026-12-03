@@ -1,4 +1,3 @@
-[KPI_CSAT_Formulas.md](https://github.com/user-attachments/files/35524658/KPI_CSAT_Formulas.md)
 
 # SDS-07 – KPI & CSAT Formulas
 
