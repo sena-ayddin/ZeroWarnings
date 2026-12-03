@@ -36,6 +36,8 @@ npm run test:smoke          # (ayrı terminalde) uçtan uca duman testi
 | GET | /api/change-requests | Tüm roller | Talepleri listeler (Employee: sadece kendi) |
 | GET | /api/change-requests/:id | Tüm roller | Talep detayı (`CHG-0872` veya sayısal `change_id`) |
 | PATCH | /api/change-requests/:id/status | Technician, Administrator | Onay / ret / uygulama (Audit_Logs'a yazılır) |
+| GET | /api/feedback | Administrator | CSAT sonuçları (bilet no, puan, yorum, tarih) |
+| GET | /api/sla/alerts | Technician, Administrator | WARNING / ESCALATED durumundaki açık biletler |
 | GET | /api/kpi | Administrator | Açık/çözülen sayısı, SLA uyum %, MTTR, CSAT ortalaması |
 | GET | /api/health | Herkes | Sunucu ve veritabanı durumu |
 
@@ -77,12 +79,13 @@ Bağlı CHG biletinin durumu otomatik güncellenir: Approved → In Progress, Im
 ### GET /api/kpi
 ```json
 { "kpi": { "total_tickets": 12, "open_tickets": 5, "resolved_tickets": 7, "resolved_this_month": 7,
-           "sla_compliance_percent": 85.71, "mttr_minutes": 190.5, "mttr_hours": 3.18,
+           "sla_compliance_percent": 85.71, "mttr_minutes": 190.5, "mttr_hours": 3.18, "fcr_percent": 71.43,
            "total_feedback": 4, "average_csat": 4.5, "generated_at": "..." } }
 ```
 - **SLA Uyum Oranı** = SLA içinde çözülenler / (çözülenler + süresi geçmiş açık biletler) × 100
 - **MTTR** = çözülen biletlerin ortalama çözüm süresi (mesai dakikası, `slaService.calculateBusinessMinutes`). Mesai dışında açılıp çözülen biletlerde 0 çıkması normaldir.
 - **CSAT** = `Customer_Feedback.satisfaction_rating` ortalaması
+- **FCR** = escalation_level = 1 ile çözülen biletler / çözülen biletler × 100 (çözülen bilet yoksa `null`). Tanım: `docs/KPI_CSAT_Formulas.md`
 
 Formül ayrıntıları: `docs/KPI_CSAT_Formulas.md`
 

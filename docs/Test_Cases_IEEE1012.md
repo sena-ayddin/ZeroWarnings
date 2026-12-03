@@ -18,7 +18,7 @@ The purpose of these test cases is to verify whether the system functions accord
 
 Each test case includes its objective, related requirement, preconditions, test inputs, test steps and expected results.
 
-**Test execution status:** The test cases are prepared for testing. Actual results will be recorded after execution in the test environment.
+**Test execution status:** All 15 test cases (TC-01 to TC-15) have been executed. Results are recorded in Sections 3, 5 and 6.
 
 ---
 
@@ -30,7 +30,7 @@ Each test case includes its objective, related requirement, preconditions, test 
 - User roles: Employee, Technician, Administrator
 - SLA business hours: 09:00–18:00
 - Testing tools used: PowerShell, Node.js scripts and direct MySQL queries
-- Test execution status: Partially executed; see individual test results
+- Test execution status: Executed; see individual test results
 
 ---
 

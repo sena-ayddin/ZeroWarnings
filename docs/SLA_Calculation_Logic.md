@@ -181,16 +181,14 @@ Supports the documentation and traceability of SLA calculation rules and process
 
 ## 11. Limitations and Future Improvements
 
-The current implementation uses initial example SLA values.
+The SLA worker reads resolution times and thresholds from the `SLA_Policies` table, and escalation events are recorded in `Audit_Logs`. SLA alerts are shown on the dashboard through `GET /api/sla/alerts`. However, `calculateSlaDeadline()` still uses the fixed values defined in `slaService.js` and `slaPolicies.js`.
 
 Future improvements may include:
 
-- Loading SLA policies directly from the database.
+- Using the `SLA_Policies` table in `calculateSlaDeadline()` so that deadline calculation and the worker share one source.
 - Supporting organizational holidays.
 - Configuring different business hours.
-- Recording escalation events in Audit_Logs.
-- Integrating SLA warnings with the technician dashboard.
-- Supporting different response and resolution time targets.
+- Monitoring first-response targets (`response_due_at`) in the SLA worker.
 
 ## 12. Conclusion
 
