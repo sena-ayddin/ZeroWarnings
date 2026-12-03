@@ -1,4 +1,4 @@
-[SLA_Calculation_Logic.md](https://github.com/user-attachments/files/35524708/SLA_Calculation_Logic.md)
+
 # SDS-07 – SLA Calculation Logic
 
 **Project:** IT Service Desk and Process Tracking System  
