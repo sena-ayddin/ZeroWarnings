@@ -4,196 +4,145 @@
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Standard:** ISO 9001:2015  
-**Responsible:** Gülçin Hacıimam  
-**Version:** 1.1
+**Responsible:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
+**Version:** 1.2
 
 ## 1. Purpose
 
-This document describes the SLA (Service Level Agreement) calculation mechanism developed for the SDS-07 project.
+This document describes the SLA deadline and business-time calculations, ticket SLA status, and background warning/escalation monitoring in the current SDS-07 repository.
 
-The purpose of this service is to calculate ticket resolution deadlines, monitor working hours, generate SLA warnings and trigger escalation when the resolution deadline is reached.
+## 2. Priority resolution targets
 
-The implementation supports controlled and measurable IT service processes.
+The current `backend/src/config/slaPolicies.js` defines these resolution targets for the SLA service:
 
-## 2. SLA Priority Policies
+| Priority | Resolution target | Business minutes |
+|---|---:|---:|
+| Low | 16 hours | 960 |
+| Medium | 8 hours | 480 |
+| High | 4 hours | 240 |
+| Critical | 2 hours | 120 |
 
-The system defines four priority levels. Each priority has a different resolution target.
+These are business-hour targets, not ordinary elapsed-clock durations.
 
-| Priority | Resolution Time | Minutes |
-|----------|-----------------|---------|
-| Low      | 16 hours        | 960     |
-| Medium   | 8 hours         | 480     |
-| High     | 4 hours         | 240     |
-| Critical | 2 hours         | 120     |
+## 3. Business calendar
 
-These values are initial example policies. They can be updated according to organizational requirements and database SLA_Policies.
-
-## 3. Business Hours
-
-The SLA timer operates only during defined business hours.
+The current `backend/src/services/slaService.js` defines:
 
 - Working days: Monday to Friday
-- Start time: 09:00
-- End time: 18:00
-- Weekends: Excluded
+- Working hours: 09:00–18:00
 - Daily working time: 9 hours
+- Timezone conversion: Europe/Istanbul wall-clock time (implemented using a UTC+3 offset)
+- Saturday and Sunday: excluded
 
-Time outside business hours is excluded from SLA calculations.
+The database connection stores and reads DATETIME values using UTC settings. The SLA service converts timestamps for its Istanbul business-hour calculations.
 
-The application should use the Europe/Istanbul timezone consistently when processing dates and working hours.
+## 4. Deadline calculation
 
-## 4. SLA Deadline Calculation
+When a ticket is created, the ticket controller calls `calculateSlaDeadline(createdAt, priority)`. The service adds the configured business minutes to the creation time while skipping non-working periods.
 
-When a new ticket is created, the system:
+Example: a High priority ticket is created on Monday at 16:00.
 
-1. Reads the ticket creation date.
-2. Identifies its priority level.
-3. Retrieves the corresponding SLA resolution time.
-4. Adds the required business minutes to the creation date.
-5. Calculates the final SLA deadline.
+- Monday 16:00–18:00: 2 business hours
+- Tuesday 09:00–11:00: 2 business hours
+- Calculated deadline: Tuesday at 11:00
 
-The calculated deadline is returned as a JavaScript Date object.
+This example assumes Monday and Tuesday are normal working days and no public-holiday calendar is applied.
 
-## 5. Business Hours Calculation Algorithm
+## 5. Business-minute calculation
 
-The system uses business-minute calculations instead of ordinary elapsed time.
+`calculateBusinessMinutes(startDate, endDate)`:
 
-The algorithm:
+1. Validates both date values.
+2. Converts them to the service's Istanbul wall-clock representation.
+3. Returns zero when the end is not later than the start.
+4. Iterates through the covered dates.
+5. Counts only Monday–Friday intervals between 09:00 and 18:00.
+6. Excludes nights and weekends.
 
-1. Validates the start and end dates.
-2. Checks whether each day is a working day.
-3. Excludes Saturdays and Sundays.
-4. Considers only the interval between 09:00 and 18:00.
-5. Calculates the total working minutes.
-6. Excludes all non-working periods.
+`addBusinessMinutes(startDate, minutes)` moves the start into business hours and adds the requested number of minutes without counting non-working periods.
 
-### Example
+## 6. SLA status returned by the service
 
-A High priority ticket is created on Monday at 16:00.
+`getSlaStatus()` calculates the elapsed business minutes, remaining business minutes, percentage elapsed, deadline, and status. The service uses the priority constants in `slaPolicies.js` and the warning/escalation constants exported by that configuration.
 
-Its SLA resolution target is 4 business hours.
+| Status | Current service condition |
+|---|---|
+| `ON_TRACK` | Below warning threshold and below the resolution target |
+| `WARNING` | Warning threshold reached, but resolution target not yet reached |
+| `ESCALATED` | Elapsed business minutes reach or exceed the resolution target |
 
-Calculation:
+The returned object includes `slaDeadline`, `totalMinutes`, `elapsedMinutes`, `remainingMinutes`, `percentageElapsed`, `slaStatus`, `warning`, and `escalated`.
 
-- Monday, 16:00–18:00: 2 hours
-- Tuesday, 09:00–11:00: 2 hours
+## 7. Background warning and escalation worker
 
-**SLA Deadline: Tuesday at 11:00.**
+The background monitor is implemented in `backend/src/services/slaWorker.js` and is started by `backend/src/app.js` when the application is initialized.
 
-The timer does not progress overnight or during weekends.
+The worker scans tickets with status `Open`, `In Progress`, or `Pending` and no `resolved_at` value. It reads the ticket's `SLA_Policies` row and uses:
 
-## 6. Warning and Escalation Mechanism
+- `resolution_time_minutes`
+- `warning_threshold_percent`
+- `escalation_threshold_percent`
 
-The background SLA worker monitors the percentage of consumed business SLA time for unresolved tickets. It uses the thresholds configured in `SLA_Policies`, with defaults of 75% for warnings and 100% for initial escalation.
+If a policy threshold is missing or evaluates to zero, the worker falls back to 75% for warning and 100% for initial escalation. The Level 3 threshold is calculated as the escalation threshold plus 50 percentage points.
 
-| SLA Consumption (default policy) | Escalation Level | System Action |
-|----------------------------------|------------------|--------------|
-| Below 75% | Level 1 | Normal monitoring |
-| 75% or above | Level 1 | Activate warning flag if it has not already been sent |
-| 100% or above | Level 2 | Set escalation flag and update escalation level |
-| 150% or above | Level 3 | Advance to the second escalation level (maximum level implemented) |
+| Consumption using worker policy | Worker action |
+|---|---|
+| Below warning threshold | No warning/escalation action |
+| At/above warning threshold | Set `sla_warning_sent = TRUE` and write `SLA_WARNING_75_PERCENT` once |
+| At/above escalation threshold | Set `is_escalated = TRUE`, advance escalation level to at least 2, and write `SLA_ESCALATED_LEVEL_2` |
+| At/above escalation threshold + 50 percentage points | Advance escalation level to 3 and write `SLA_ESCALATED_LEVEL_3` |
 
-### Warning Mechanism
+With the default escalation threshold of 100%, Level 3 is reached at 150% consumption. The maximum level implemented is 3. The worker writes its state changes and audit records within a database transaction and locks the ticket row before updating it.
 
-When consumed SLA time reaches the configured warning threshold (normally 75%), the worker sets `sla_warning_sent = TRUE` and records the `SLA_WARNING_75_PERCENT` audit action. The warning is sent/recorded only once per ticket by this worker.
+## 8. Worker polling interval
 
-### Level 2 Escalation – 100%
+The environment variable `SLA_WORKER_INTERVAL_MS` controls the polling interval:
 
-When consumed SLA time reaches the configured escalation threshold (normally 100%), the worker sets `is_escalated = TRUE` and advances `escalation_level` to at least `2`. The audit action is `SLA_ESCALATED_LEVEL_2`.
+- Default: 60,000 ms (60 seconds)
+- Minimum: 15,000 ms (15 seconds)
+- Values below the minimum are raised to 15,000 ms.
+- If the value is missing, invalid, or zero, the default is used.
 
-### Level 3 Escalation – 150%
+The worker performs one check immediately when started and then uses the configured interval. A running guard prevents overlapping checks.
 
-The worker calculates the Level 3 trigger as **the configured escalation threshold plus 50 percentage points**. With the default escalation threshold of 100%, this triggers Level 3 at **150% SLA consumption**.
+## 9. SLA-related endpoints
 
-At this threshold, the worker advances `escalation_level` to `3` and records `SLA_ESCALATED_LEVEL_3`. Level 3 is the maximum escalation level implemented. Existing higher/current levels are not downgraded.
+`GET /api/sla/alerts` requires authentication and is available to Technician and Administrator roles. It returns tickets whose calculated status is `WARNING` or `ESCALATED`, including ticket number, priority, status, remaining minutes, escalation level, resolution deadline, and percentage elapsed.
 
-### Background Worker Control Interval
+## 10. Important implementation alignment note
 
-The worker's polling interval is configured through the environment variable:
+The current repository contains two policy paths that must be considered during final acceptance:
 
-`SLA_WORKER_INTERVAL_MS`
+1. `ticketController.js` reads the active `SLA_Policies` row to set `response_due_at`, but calculates `resolution_due_at` using `slaService.calculateSlaDeadline()`, which uses the priority constants in `backend/src/config/slaPolicies.js`.
+2. `slaWorker.js` reads `resolution_time_minutes` and threshold percentages from `SLA_Policies` for its background warning/escalation decisions.
+3. `slaService.getSlaStatus()` also uses the priority constants rather than reading the database policy row.
 
-- Default: **60,000 milliseconds (60 seconds)**
-- Minimum: **15,000 milliseconds (15 seconds)**
+Therefore, if database policy values differ from the constants, the deadline/status shown by the API and the background worker's threshold decisions may not align. This is a known integration point to verify with Sena/Elif before marking SLA acceptance complete. Do not describe the SLA calculation as fully database-driven until the code paths are aligned and tested.
 
-The implementation applies `Math.max(15000, ...)`, so a configured interval below 15 seconds is raised to the minimum. If the variable is missing, invalid, or zero, the default 60,000 ms is used.
+## 11. Code references
 
-When `start()` is called, the worker performs an initial check immediately and then checks at the configured interval using `setInterval`. A `running` guard prevents concurrent overlapping checks.
+| File | Responsibility |
+|---|---|
+| `backend/src/config/slaPolicies.js` | Priority constants and default thresholds used by SLA service |
+| `backend/src/services/slaService.js` | Business-time calculation, deadline, and ticket SLA status |
+| `backend/src/services/slaWorker.js` | Periodic database-backed warning/escalation monitor |
+| `backend/src/controllers/ticketController.js` | Ticket creation and resolution deadline assignment |
+| `backend/src/controllers/slaController.js` | SLA alerts response |
+| `backend/src/routes/slaRoutes.js` | SLA alerts authentication and role authorization |
+| `backend/src/app.js` | Starts the worker |
 
-## 7. Main JavaScript Functions
+## 12. Verification checklist
 
-The SLA calculation service is implemented in:
+- [ ] Confirm each priority's configured business-minute target.
+- [ ] Verify a deadline that crosses the 18:00 closing time.
+- [ ] Verify a deadline that crosses a weekend.
+- [ ] Verify the 75% warning event and that it is not duplicated.
+- [ ] Verify Level 2 escalation at the configured threshold.
+- [ ] Verify Level 3 escalation at threshold + 50 percentage points.
+- [ ] Verify resolved tickets are not processed by the background worker.
+- [ ] Verify Technician and Administrator access to `/api/sla/alerts` and Employee denial.
+- [ ] Confirm DB policy values and SLA service constants produce consistent results.
 
-`backend/src/services/slaService.js`
+## 13. Conclusion
 
-The scheduled monitor is implemented in:
-
-`backend/src/services/slaWorker.js`
-
-| Function | Description |
-|----------|-------------|
-| validateDate() | Validates date values |
-| isWorkingDay() | Checks whether a day is a working day |
-| moveToBusinessHours() | Moves a date into valid business hours |
-| calculateBusinessMinutes() | Calculates working minutes between two dates |
-| addBusinessMinutes() | Adds business minutes to a date |
-| calculateSlaDeadline() | Calculates the SLA resolution deadline |
-| getSlaStatus() | Determines warning and escalation status |
-
-## 8. Returned SLA Information
-
-The getSlaStatus() function returns the following information:
-
-| Field | Description |
-|-------|-------------|
-| slaDeadline | Final resolution deadline |
-| totalMinutes | Total allocated SLA minutes |
-| elapsedMinutes | Consumed business minutes |
-| remainingMinutes | Remaining SLA minutes |
-| percentageElapsed | Percentage of consumed SLA time |
-| slaStatus | Current SLA status |
-| warning | Warning flag |
-| escalated | Escalation flag |
-
-## 9. ISO 9001:2015 Relationship
-
-The SLA calculation service supports the following ISO 9001:2015 clauses:
-
-### Clause 8.2 – Requirements for Products and Services
-
-Defines service requirements and SLA resolution targets for IT support requests.
-
-### Clause 8.5.1 – Control of Service Provision
-
-Supports controlled IT service processes through deadline monitoring and escalation mechanisms.
-
-### Clause 9.1.1 – Monitoring, Measurement, Analysis and Evaluation
-
-Provides measurable SLA performance information, including elapsed time, remaining time and SLA violations.
-
-### Clause 7.5 – Documented Information
-
-Supports the documentation and traceability of SLA calculation rules and process information.
-
-## 10. SLA Alerts API (Gülçin Hacıimam)
-
-`GET /api/sla/alerts` requires a valid JWT and is available to `Technician` and `Administrator` roles. It lists open, in-progress, and pending tickets whose calculated SLA status is `WARNING` or `ESCALATED`. Each item includes ticket number, priority, SLA status, remaining business minutes, escalation level, resolution deadline, and elapsed percentage. The endpoint uses the same `slaService` business-hours calculation as the SLA worker and KPI logic.
-
-## 11. Limitations and Future Improvements
-
-The SLA worker reads resolution times and thresholds from the `SLA_Policies` table, and escalation events are recorded in `Audit_Logs`. SLA alerts are shown on the dashboard through `GET /api/sla/alerts`. However, `calculateSlaDeadline()` still uses the fixed values defined in `slaService.js` and `slaPolicies.js`.
-
-Future improvements may include:
-
-- Using the `SLA_Policies` table in `calculateSlaDeadline()` so that deadline calculation and the worker share one source.
-- Supporting organizational holidays.
-- Configuring different business hours.
-- Monitoring first-response targets (`response_due_at`) in the SLA worker.
-
-## 12. Conclusion
-
-The SLA calculation service provides a structured approach to monitoring IT support requests.
-
-By calculating resolution deadlines using business hours, generating warnings at the default 75% threshold, escalating to Level 2 at the default 100% threshold, and advancing to Level 3 at the default 150% threshold, the system supports service quality monitoring and process control. The background worker polls by default every 60 seconds, with a 15-second minimum.
-
-This implementation contributes to the quality management objectives of the SDS-07 project.
+The current implementation provides business-time deadline calculation, SLA status information, a periodic background worker, warning and escalation audit events, and a role-protected SLA alerts endpoint. Final acceptance requires executed tests and confirmation that the database policy values and constant-based SLA service calculations remain aligned.
