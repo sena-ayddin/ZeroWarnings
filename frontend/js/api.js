@@ -1,3 +1,4 @@
+
 const API_BASE_URL = "http://localhost:3000/api";
 
 function getAuthToken() {
@@ -112,6 +113,20 @@ async function getKPIAPI() {
   return data.kpi || data.data || data;
 }
 
+async function getFeedbackResultsAPI() {
+  const response = await fetch(`${API_BASE_URL}/feedback`, {
+    method: "GET",
+    headers: getAuthHeaders()
+  });
+
+  handleUnauthorized(response.status);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || data.error?.message || "Failed to fetch feedback results.");
+  }
+  return data;
+}
+
 async function getSlaAlertsAPI() {
   const response = await fetch(`${API_BASE_URL}/sla/alerts`, {
     method: "GET",
@@ -156,7 +171,6 @@ async function getChangeRequestsAPI() {
 }
 
 async function decideChangeRequestAPI(id, decision) {
-  
   const statusVal = decision === "approve" ? "Approved" : "Rejected";
   let response = await fetch(`${API_BASE_URL}/change-requests/${id}/status`, {
     method: "PATCH",
