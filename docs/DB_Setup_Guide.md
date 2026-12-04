@@ -1,20 +1,27 @@
+
 # Database Setup Guide
 
 ## 1. Overview
 
-This guide explains how to install and configure the MySQL database for the **ISO 9001 Compliant IT Service Desk and Process Tracking System** project.
+This guide explains how to install and configure the MySQL database for the **ISO 9001 Compliant IT Service Desk and Process Tracking System (SDS-07)** project.
 
-The database name is `helpdesk_db`.
+Two separate databases are used:
+
+- `helpdesk_db`: Main development and demonstration database.
+- `helpdesk_test_db`: Database for performance and SQL query testing.
+
+Performance test records must not be inserted into the main database.
 
 ## 2. Requirements
 
 Before starting, make sure you have:
 
-- MySQL Server 8.0 or later
-- MySQL Workbench (recommended for running SQL files)
-- The project's database files:
-  - `schema.sql`
-  - `seed.sql`
+- MySQL Server 8.0.18 or later
+- MySQL Workbench
+- Access to the project GitHub repository
+- The project's database files
+
+MySQL 8.0.18 or later is required for EXPLAIN ANALYZE support.
 
 ## 3. Database Files
 
@@ -22,30 +29,37 @@ The SQL files are located in:
 
 `backend/src/db/`
 
-- **schema.sql:** Creates the `helpdesk_db` database and its tables.
-- **seed.sql:** Inserts sample users, SLA policies, and ticket data.
+| File | Description |
+|---|---|
+| schema.sql | Creates the database, tables, constraints, and indexes. |
+| seed.sql | Inserts sample users, SLA policies, tickets, and change requests. |
+| seed_perf.sql | Inserts 210 synthetic performance test tickets. |
+| migrations_sprint4.sql | Adds performance indexes to existing databases created with the older schema. |
+| queries.sql | Contains database queries for reporting and KPI calculations. |
 
-## 4. Creating the Database
-
-Follow these steps to create the database:
+## 4. Creating the Main Database
 
 1. Open MySQL Workbench.
 2. Connect to your local MySQL Server.
-3. Open the `schema.sql` file from `backend/src/db/`.
-4. Execute the SQL script by clicking the lightning bolt button.
-5. Check the output panel to make sure the script executed successfully.
+3. Open or copy the contents of `schema.sql` from the GitHub repository.
+4. Execute the SQL script using the lightning bolt button.
+5. Check the output panel for successful execution.
 
 The script creates the `helpdesk_db` database and the required tables.
+
+The current schema also includes the Sprint 4 performance indexes.
 
 ## 5. Inserting Sample Data
 
 After creating the database:
 
-1. Open the `seed.sql` file from `backend/src/db/`.
-2. Execute the script using the lightning bolt button.
+1. Open or copy the contents of `seed.sql`.
+2. Execute the script in MySQL Workbench.
 3. Check the output panel for successful execution.
 
 **Important:** Run `seed.sql` only once after creating a fresh database. Running it again may cause duplicate entry errors.
+
+The seed script uses predefined user and SLA policy IDs and is intended for a fresh database.
 
 ## 6. Verifying the Database
 
@@ -57,7 +71,7 @@ USE helpdesk_db;
 SHOW TABLES;
 ```
 
-The following tables should appear:
+The following six tables should appear:
 
 - Users
 - SLA_Policies
@@ -66,15 +80,29 @@ The following tables should appear:
 - Audit_Logs
 - Customer_Feedback
 
-To check whether sample data was inserted, execute:
+To verify the initial sample data, execute:
 
 ```sql
-SELECT * FROM Users;
-SELECT * FROM SLA_Policies;
-SELECT * FROM Tickets;
+SELECT COUNT(*) AS total_users FROM Users;
+SELECT COUNT(*) AS total_policies FROM SLA_Policies;
+SELECT COUNT(*) AS total_tickets FROM Tickets;
+SELECT COUNT(*) AS total_changes FROM Change_Requests;
+SELECT COUNT(*) AS total_logs FROM Audit_Logs;
+SELECT COUNT(*) AS total_feedback FROM Customer_Feedback;
 ```
 
-You should see the sample records returned by the queries.
+Expected results immediately after a fresh installation:
+
+| Table | Expected Record Count |
+|---|---:|
+| Users | 3 |
+| SLA_Policies | 4 |
+| Tickets | 4 |
+| Change_Requests | 3 |
+| Audit_Logs | 0 |
+| Customer_Feedback | 0 |
+
+Record counts may change after using the application.
 
 ## 7. Backend Database Configuration
 
@@ -88,10 +116,18 @@ The backend application should connect to the following database:
 | Username | Your MySQL username |
 | Password | Your MySQL password |
 
+In the `backend` folder, create a `.env` file, for example by copying `.env.example`, and configure the following variables:
 
-In the `backend` folder, create a `.env` file (for example by copying `.env.example`) and fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `JWT_SECRET`.
+- DB_HOST
+- DB_PORT
+- DB_USER
+- DB_PASSWORD
+- DB_NAME
+- JWT_SECRET
 
-Note that the password hashes in `seed.sql` are placeholder/sample values, so you cannot log in with test accounts until real password hashes are generated. After configuring `.env`, run the following commands inside `backend`:
+The password hashes in `seed.sql` are placeholder values. Real password hashes must be generated before logging in with the test accounts.
+
+After configuring `.env`, run the following commands inside the backend folder:
 
 ```bash
 npm install
@@ -100,40 +136,235 @@ npm run seed:passwords
 
 Test accounts after seeding passwords:
 
--Employee: ahmet@iku.edu.tr / Emp123!
+| Role | Email | Test Password |
+|---|---|---|
+| Employee | ahmet@iku.edu.tr | Emp123! |
+| Technician | mehmet@iku.edu.tr | Tech123! |
+| Administrator | elif@iku.edu.tr | Admin123! |
 
--Technician: mehmet@iku.edu.tr / Tech123!
+These accounts are intended for local development and demonstration only.
 
--Administrator: elif@iku.edu.tr / Admin123!
+Database credentials must be stored in the backend `.env` file.
 
-Database credentials should be stored in the backend `.env` file.
+Do not upload real database passwords, JWT secrets, or `.env` files to GitHub.
 
-Do not upload real database passwords or credentials to GitHub.
+## 8. Sprint 4 Index Migration
 
-## 8. Troubleshooting
+The current `schema.sql` includes the following performance indexes:
+
+- idx_tickets_user_id
+- idx_tickets_assigned_to
+- idx_tickets_created_at
+- idx_audit_logs_entity
+- idx_feedback_submitted_rating
+
+For an existing database created with the older schema, inspect the existing indexes before applying `migrations_sprint4.sql`.
+
+The migration script should only be executed when the corresponding indexes are missing.
+
+**Important:** Do not execute the migration script after a fresh installation using the current schema.
+
+Creating an index that already exists may cause a Duplicate key name error.
+
+## 9. Creating the Performance Test Database
+
+Performance tests must be performed separately from the main database.
+
+### 9.1 Create the Test Database
+
+1. Open a new query tab in MySQL Workbench.
+2. Copy the contents of `schema.sql` into the query tab.
+3. Replace the database name `helpdesk_db` with `helpdesk_test_db` in the copied script.
+4. Execute the modified script.
+
+Do not change the original schema.sql file in the GitHub repository for this step.
+
+### 9.2 Insert Sample Data
+
+1. Copy the contents of `seed.sql` into a new query tab.
+2. Change the USE statement to:
+
+```sql
+USE helpdesk_test_db;
+```
+
+3. Execute the modified script.
+
+The test database should contain the same initial sample records as the main database.
+
+### 9.3 Insert Performance Test Records
+
+Open the current `seed_perf.sql` file from GitHub.
+
+Verify that the script starts with:
+
+```sql
+USE helpdesk_test_db;
+```
+
+Execute the script in MySQL Workbench.
+
+The script creates 210 synthetic performance tickets with ticket numbers starting with PERF-.
+
+The response and resolution deadlines are calculated using the corresponding SLA policy values in calendar minutes.
+
+### 9.4 Verify Performance Records
+
+```sql
+USE helpdesk_test_db;
+
+SELECT
+    COUNT(*) AS total_tickets,
+    SUM(CASE WHEN ticket_number LIKE 'PERF-%'
+        THEN 1 ELSE 0 END) AS performance_tickets
+FROM Tickets;
+```
+
+Expected results after a fresh test installation:
+
+| Total Tickets | Performance Tickets |
+|---:|---:|
+| 214 | 210 |
+
+## 10. Performance Testing
+
+Use EXPLAIN and EXPLAIN ANALYZE to inspect query execution plans and measure SQL execution times.
+
+Example:
+
+```sql
+USE helpdesk_test_db;
+
+EXPLAIN ANALYZE
+SELECT *
+FROM Tickets
+WHERE user_id = 1;
+```
+
+Detailed performance test results, index verification, and SLA consistency checks are documented in:
+
+`docs/DB_Performance_Notes.md`
+
+SQL execution time measurements do not represent complete application or API response times.
+
+## 11. Performance Data Cleanup
+
+The performance seed script must not be executed repeatedly without removing existing synthetic records.
+
+Before deleting records, verify the selected database and check for related test data.
+
+Create a backup if the test data needs to be preserved.
+
+```sql
+USE helpdesk_test_db;
+
+START TRANSACTION;
+
+DELETE FROM helpdesk_test_db.Tickets
+WHERE ticket_number LIKE 'PERF-%';
+
+SELECT ROW_COUNT() AS deleted_tickets;
+
+SELECT COUNT(*) AS remaining_tickets
+FROM helpdesk_test_db.Tickets;
+```
+
+For the initial performance test dataset, the expected results are:
+
+- Deleted performance tickets: 210
+- Remaining tickets: 4
+
+If the results are correct, execute:
+
+```sql
+COMMIT;
+```
+
+If the results are incorrect, execute:
+
+```sql
+ROLLBACK;
+```
+
+Related records may also be deleted through foreign key cascade rules.
+
+Never delete normal development or demonstration records during performance test cleanup.
+
+## 12. Database Backup
+
+MySQL Workbench can be used to create database backups.
+
+1. Open Administration.
+2. Select Data Export.
+3. Select the required database and its tables.
+4. Select Dump Structure and Data.
+5. Select Export to Self-Contained File.
+6. Enable Include Create Schema.
+7. Start the export.
+8. Verify that the export completed successfully.
+
+Backups should be created before important database changes and cleanup operations.
+
+Database backups containing sensitive information must not be uploaded to a public repository.
+
+## 13. Troubleshooting
 
 **Connection refused:**
+
 - Make sure the MySQL Server service is running.
 - Check the host and port settings.
 
 **Access denied:**
+
 - Check your MySQL username and password.
-- Make sure the account has permission to access the database.
+- Verify database access permissions.
 
 **Unknown database:**
-- Make sure `schema.sql` was executed successfully.
-- Check that the database name is `helpdesk_db`.
+
+- Make sure the schema script was executed successfully.
+- Verify the selected database name.
 
 **Duplicate entry error:**
-- Check whether `seed.sql` has already been executed.
-- Do not run the sample data script repeatedly.
 
-## 9. Setup Checklist
+- Check whether seed.sql has already been executed.
+- Check whether performance records already exist before running seed_perf.sql.
+
+**Duplicate key name:**
+
+- Check whether the performance indexes already exist.
+- Do not execute the migration script unnecessarily.
+
+**Unknown temporary table warning:**
+
+- DROP TEMPORARY TABLE IF EXISTS may generate a warning if the temporary table does not exist.
+- This warning does not prevent the performance seed script from continuing.
+
+**Incorrect dashboard or KPI values:**
+
+- Check whether synthetic performance records were accidentally inserted into the main database.
+- Keep performance testing separate from development and demonstration data.
+
+## 14. Setup Checklist
+
+### Main Database
 
 - [ ] MySQL Server installed and running.
 - [ ] MySQL Workbench connected.
-- [ ] `schema.sql` executed successfully.
-- [ ] `seed.sql` executed successfully.
+- [ ] schema.sql executed successfully.
+- [ ] seed.sql executed successfully.
 - [ ] All six database tables verified.
+- [ ] Performance indexes verified.
 - [ ] Backend database connection settings configured.
+- [ ] Test account password hashes generated.
+- [ ] Main database free of synthetic performance records.
 
+### Performance Test Database
+
+- [ ] Separate helpdesk_test_db database created.
+- [ ] Current schema installed.
+- [ ] Initial sample data inserted.
+- [ ] 210 performance records inserted.
+- [ ] Total ticket count verified.
+- [ ] Index usage verified.
+- [ ] SLA data consistency verified.
+- [ ] Performance test results documented.
