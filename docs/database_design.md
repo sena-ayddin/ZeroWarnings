@@ -4,7 +4,7 @@
 
 ### 1. Introduction
 
-This document describes the proposed database structure of the SDS-07 project: ISO 9001 Compliant IT Service Desk and Process Tracking System.
+This document describes the database structure of the SDS-07 project: ISO 9001 Compliant IT Service Desk and Process Tracking System.
 
 The database is designed according to the functional and non-functional requirements defined in the Software Requirements Specification (SRS).
 
@@ -23,7 +23,7 @@ The database design supports the following objectives:
 
 ### 2. Database Overview
 
-The proposed database consists of six main tables:
+The database consists of six main tables:
 
 1. **Users:** Stores employee, technician, and administrator information.
 2. **Tickets:** Stores IT support tickets and incident information.
@@ -85,7 +85,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | escalated_at      | DATETIME     | NULL                        | Date and time of SLA escalation                              |
 
 
-**Related Requirements:** FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-10, FR-11, FR-12, NFR-04, NFR-08.
+**Related Requirements:** FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-10, FR-11, FR-12, NFR-04.
 
 #### 3.3 SLA_Policies
 
@@ -120,7 +120,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | new_value        | TEXT         | NULL                        | New value after the change                                         |
 | action_timestamp | DATETIME     | NOT NULL                    | Date and time of the action                                        |
 
-**Related Requirements:** FR-11, FR-12, NFR-07, NFR-08.
+**Related Requirements:** FR-11, FR-12, NFR-08.
 
 #### 3.5 Change_Requests
 
@@ -143,7 +143,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | completed_at | DATETIME     | NULL                        | Actual completion date                                    |
 | created_at   | DATETIME     | NOT NULL                    | Request creation date                                     |
 
-**Related Requirements:** FR-04, FR-11, FR-12, NFR-04, NFR-08.
+**Related Requirements:** FR-04, FR-11, FR-12, NFR-04.
 
 #### 3.6 Customer_Feedback
 
@@ -154,7 +154,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | feedback_id         | INT       | PRIMARY KEY, AUTO_INCREMENT   | Unique feedback ID                  |
 | ticket_id           | INT       | FOREIGN KEY, UNIQUE, NOT NULL | Related support ticket              |
 | user_id             | INT       | FOREIGN KEY, NOT NULL         | Employee who submitted the feedback |
-| satisfaction_rating | INT       | NOT NULL, CHECK (1–5)         | Customer satisfaction score (1–5)   |
+| satisfaction_rating | INT       | NOT NULL, CHECK (satisfaction_rating BETWEEN 1 AND 5)         | Customer satisfaction score (1–5)   |
 | comments            | TEXT      | NULL                          | Additional customer comments        |
 | submitted_at        | DATETIME  | NOT NULL                      | Feedback submission date            |
 
@@ -243,40 +243,11 @@ The following table demonstrates how the database structure supports the functio
 
 ---
 
-### 8. Conclusion
-
-This database design provides the proposed data structure for the SDS-07 IT Service Desk and Process Tracking System.
-
-It is aligned with the functional and non-functional requirements defined in the SRS document.
-
-The database supports incident management, change management, SLA monitoring, customer satisfaction evaluation, audit traceability, and KPI reporting.
-
-It also supports ISO 9001:2015 quality management objectives, particularly customer satisfaction, operational control, documented information, performance evaluation, and continuous improvement.
-
-**Note:** This database design supports processes related to ISO 9001:2015. However, the database structure alone does not establish full ISO 9001 compliance or certification.
-
-
-
-| SRS bölümü      | Veritabanı karşılığı                                      |
-| --------------- | --------------------------------------------------------- |
-| FR-01 – FR-03   | Users, Tickets                                            |
-| FR-04           | Change_Requests                                           |
-| FR-05 – FR-07   | SLA_Policies, Tickets                                     |
-| FR-08 – FR-09   | Customer_Feedback                                         |
-| FR-10           | Tickets, SLA_Policies, Customer_Feedback, Change_Requests |
-| FR-11           | Audit_Logs                                                |
-| FR-12           | İlgili tüm tablolar                                       |
-| NFR-03          | Users (role, password_hash)                               |
-| NFR-07 – NFR-08 | Audit_Logs ve ilişkisel bütünlük                          |
-
-
----
-
-### 9. Database Indexes and Performance Optimization
+### 8. Database Indexes and Performance Optimization
 
 The database includes indexes to support frequently used queries, filtering operations, and KPI calculations.
 
-#### 9.1 Existing Indexes
+#### 8.1 Existing Indexes
 
 | Table | Index Name | Indexed Columns |
 |---|---|---|
@@ -284,7 +255,7 @@ The database includes indexes to support frequently used queries, filtering oper
 | Tickets | idx_priority | priority |
 | Audit_Logs | idx_timestamp | action_timestamp |
 
-#### 9.2 Sprint 4 Performance Indexes
+#### 8.2 Sprint 4 Performance Indexes
 
 | Table | Index Name | Indexed Columns | Purpose |
 |---|---|---|---|
@@ -306,7 +277,7 @@ Detailed test results are available in DB_Performance_Notes.md.
 
 ---
 
-### 10. Referential Integrity and Delete Rules
+### 9. Referential Integrity and Delete Rules
 
 Foreign key constraints maintain relationships between database tables.
 
@@ -336,7 +307,7 @@ Record retention and deletion policies should be reviewed according to the proje
 
 ---
 
-### 11. Data Integrity and Application Validation
+### 10. Data Integrity and Application Validation
 
 The database supports data integrity through:
 
@@ -360,7 +331,7 @@ The database structure alone does not enforce all application-level business rul
 
 ---
 
-### 12. Database Environment Separation
+### 11. Database Environment Separation
 
 Two separate databases are used during development and testing.
 
@@ -390,15 +361,26 @@ Performance records are kept separate from the main database to prevent incorrec
 
 ---
 
-### 13. Non-Functional Requirement Support
+### 12. Non-Functional Requirement Support
 
 | Requirement | Supporting Database Design |
 |---|---|
 | NFR-02 | Query indexes, performance testing, and optimized data retrieval. |
 | NFR-03 | Password hash storage and user role information. |
-| NFR-07 | Audit records and activity traceability. |
-| NFR-08 | Relational integrity and documented system records. |
+| NFR-04 | Ticket and change request constraints and data consistency checks. |
+| NFR-07 | User roles support application authorization; database permissions and application checks are required to prevent unauthorized changes. |
+| NFR-08 | Audit_Logs records important activities, actors, timestamps and changes for monitoring and auditing. |
 
 Database-level performance measurements support NFR-02 evaluation but do not independently verify the complete application response time requirement.
 
-The database design supports ISO 9001:2015 quality management objectives but does not independently establish ISO 9001 compliance or certification.
+NFR-01, NFR-05 and NFR-06 are primarily application-level requirements and are not independently verified by the database design.
+
+---
+
+### 13. Conclusion
+
+The database design supports incident management, change management, SLA monitoring, customer satisfaction evaluation, audit traceability and KPI reporting for SDS-07.
+
+The six-table schema, integrity constraints and performance indexes support the functional and non-functional requirements described in the SRS. Database-level checks provide supporting evidence for NFR-02 and NFR-04; full application-level verification remains necessary.
+
+The design supports ISO 9001:2015 quality management objectives, including customer satisfaction, operational control, documented information, performance evaluation and continuous improvement. The database structure alone does not establish full ISO 9001 compliance or certification.
