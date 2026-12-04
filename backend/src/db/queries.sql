@@ -108,3 +108,32 @@ SELECT
     ) AS fcr_percent
 FROM Tickets
 WHERE status IN ('Resolved', 'Closed');
+
+-- 8. Get active SLA policy by priority
+SELECT
+    sla_policy_id,
+    priority,
+    response_time_minutes,
+    resolution_time_minutes,
+    warning_threshold_percent,
+    escalation_threshold_percent
+FROM SLA_Policies
+WHERE priority = 'High'
+AND is_active = 1
+ORDER BY sla_policy_id
+LIMIT 1;
+
+-- 9. Get assigned SLA details by priority and request type
+SELECT DISTINCT
+    t.priority,
+    t.request_type,
+    s.response_time_minutes,
+    s.resolution_time_minutes,
+    s.warning_threshold_percent,
+    s.escalation_threshold_percent
+FROM Tickets t
+JOIN SLA_Policies s
+    ON t.sla_policy_id = s.sla_policy_id
+WHERE t.priority = 'High'
+AND t.request_type = 'Incident'
+AND s.is_active = 1;
