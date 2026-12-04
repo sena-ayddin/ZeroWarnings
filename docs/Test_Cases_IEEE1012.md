@@ -18,7 +18,7 @@ The purpose of these test cases is to verify whether the system functions accord
 
 Each test case includes its objective, related requirement, preconditions, test inputs, test steps and expected results.
 
-**Test execution status:** All 15 test cases (TC-01 to TC-15) have been executed. Results are recorded in Sections 3, 5 and 6.
+**Test execution status:** All 15 test cases (TC-01 to TC-15) have been executed. Results are recorded in Sections 3, 5 and 6. Supplementary database verification is documented separately in Section 6.2.
 
 ---
 
@@ -29,7 +29,7 @@ Each test case includes its objective, related requirement, preconditions, test 
 - API endpoints: `/api/tickets` and related endpoints
 - User roles: Employee, Technician, Administrator
 - SLA business hours: 09:00–18:00
-- Testing tools used: PowerShell, Node.js scripts and direct MySQL queries
+- Testing tools used: PowerShell, Node.js scripts, direct MySQL queries and MySQL Workbench
 - Test execution status: Executed; see individual test results
 
 ---
@@ -130,7 +130,9 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 - The SLA countdown should not decrease outside business hours.
 - The remaining SLA time should stay unchanged during the non-business period.
 
-**Actual Result:** The SLA service was tested with fixed timestamps. A 60-minute interval outside business hours (19:00–20:00 Istanbul time) resulted in 0 elapsed business minutes. The remaining SLA time stayed at 480 minutes. All assertions passed.**Status:** PASS
+**Actual Result:** The SLA service was tested with fixed timestamps. A 60-minute interval outside business hours (19:00–20:00 Istanbul time) resulted in 0 elapsed business minutes. The remaining SLA time stayed at 480 minutes. All assertions passed.
+
+**Status:** PASS
 
 ---
 
@@ -482,7 +484,7 @@ The configured Medium SLA duration of 480 business minutes was confirmed.
 
 All 26 supplementary backend smoke test checks passed.
 
-## 6.1 Supplementary SLA Worker Verification
+### 6.1 Supplementary SLA Worker Verification
 
 **Execution Date:** 21 November 2026
 
@@ -505,6 +507,109 @@ The worker calculated 225% elapsed SLA time for the test ticket. It recorded bot
 
 
 **Note:** These results provide supplementary backend verification evidence and do not replace individual test cases. TC-01, TC-03, and TC-04 passed their targeted SLA verification checks using API, database, and service-level tests.
+---
+
+### 6.2 Supplementary Database Verification (Sprint 4)
+
+**Execution Date:** 5 December 2026
+
+**Environment:** MySQL Workbench, MySQL / InnoDB; `helpdesk_test_db` for performance and consistency tests, `helpdesk_db` for backup and cleanup.
+
+These supplementary checks are separate from TC-01 to TC-15 and the 26 backend smoke checks.
+
+#### DB-TC-01 – Initial Database Setup
+
+**Objective:** Verify the initial schema and seed record counts.
+
+**Steps:** Execute the schema and initial seed in the test database; inspect tables and count initial records.
+
+**Expected / Actual Result:** 6 tables, 3 users, 4 SLA policies, 4 tickets and 3 change requests.
+
+**Status:** PASS
+
+#### DB-TC-02 – Synthetic Performance Data
+
+**Objective:** Verify successful execution of the corrected `seed_perf.sql` in `helpdesk_test_db`.
+
+**Steps:** Execute the script in the test database and count all tickets and tickets with the `PERF-%` prefix.
+
+**Expected / Actual Result:** 210 synthetic tickets, 214 total tickets; insertion reported zero duplicates and zero warnings.
+
+**Status:** PASS
+
+#### DB-TC-03 – Index Usage
+
+**Related Requirement:** NFR-02 (supporting evidence only).
+
+**Steps:** Run EXPLAIN on the five representative queries in `helpdesk_test_db` and inspect the selected key and access type.
+
+| Query | Expected and observed index | Access type |
+|---|---|---|
+| Tickets by user ID | idx_tickets_user_id | ref |
+| Tickets by assigned technician | idx_tickets_assigned_to | ref |
+| Tickets created within the last hour | idx_tickets_created_at | range |
+| Audit records by entity type and ID | idx_audit_logs_entity | ref |
+| Date-based CSAT aggregation | idx_feedback_submitted_rating | index |
+
+**Status:** PASS (index usage only)
+
+#### DB-TC-04 – SQL Execution Time Measurement
+
+**Related Requirement:** NFR-02 (supporting evidence only).
+
+**Steps:** Execute EXPLAIN ANALYZE for the representative queries with 214 tickets and record the final reported iterator timing in milliseconds.
+
+| Query | Observed time (ms) |
+|---|---:|
+| User ticket retrieval | 0.749 |
+| Assigned ticket retrieval | 0.196 |
+| Date-based ticket filtering | 0.0375 |
+| Audit record retrieval | 0.202 |
+| CSAT aggregation | 0.0209 |
+
+**Status:** Measurement completed; no application-level performance pass is claimed.
+
+Measurements were taken before the final SLA seed correction. Audit and feedback tables were empty, and the CSAT EXPLAIN ANALYZE output was partially displayed. Its index usage was verified separately using EXPLAIN. No indexed versus non-indexed timing comparison or application-level load test was performed.
+
+#### DB-TC-05 – SLA Data Consistency
+
+**Related Requirements:** FR-05 and NFR-04 (database-level supporting evidence only).
+
+**Steps:** After running the corrected seed, join synthetic tickets to SLA_Policies and count missing policies, priority mismatches, missing deadlines and mismatches between stored deadline intervals and policy durations.
+
+**Expected Result:** Zero mismatched records.
+
+**Actual Result:** Zero mismatched records among 210 synthetic tickets.
+
+**Status:** PASS (calendar-minute consistency only; business-hour behavior is covered separately by the SLA service tests).
+
+#### DB-TC-06 – Environment Separation
+
+**Steps:** Verify that the corrected performance seed targets `helpdesk_test_db`; check ticket counts in both databases after cleanup and reseeding.
+
+**Expected / Actual Result:** Test database: 214 tickets including 210 synthetic tickets. Main database: 4 normal tickets and zero synthetic tickets.
+
+**Status:** PASS
+
+#### DB-TC-07 – Backup and Cleanup
+
+**Steps:** Export the main database before cleanup; check related records; delete only tickets matching `PERF-%` within a transaction; verify remaining counts; export the cleaned database.
+
+**Expected / Actual Result:** Backup exports completed, 210 synthetic tickets removed, 4 normal tickets retained and zero synthetic tickets remaining.
+
+**Status:** PASS (export and cleanup checks; backup restoration was not tested).
+
+#### Supplementary Database Verification Summary
+
+- Six checks passed within their stated scope; one timing measurement was completed.
+- NFR-02 and NFR-04 remain Partially Verified, as recorded in RTM_Updated.md.
+- NFR-07 is not fully verified by these checks.
+- Detailed SQL evidence and setup instructions: [DB_Performance_Notes.md](DB_Performance_Notes.md), [DB_Setup_Guide.md](DB_Setup_Guide.md), [database_design.md](database_design.md).
+
+---
+
 ## 7. Conclusion
 
 The IEEE 1012 test activities for WP-08 have been completed and documented. TC-01 to TC-15 passed their recorded verification activities. TC-13 was initially verified at model level and was subsequently confirmed through the administrator KPI API, which returned average_csat = 5 with HTTP 200. TC-14 was also successfully verified through the KPI API, returning the latest ticket statistics, SLA compliance, MTTR, FCR and CSAT metrics. TC-01 was verified through API and database checks, while TC-03 and TC-04 were verified through automated SLA service-level tests. The supplementary backend smoke tests passed all 26 checks. The SLA warning and escalation verification also passed.
+
+Supplementary database verification was completed within the scope described in Section 6.2. Index usage, seed record counts, SLA data consistency, environment separation and backup exports were checked. SQL execution times were recorded, but full application-level performance and reliability verification remain outstanding. NFR-02 and NFR-04 are therefore Partially Verified. The original 15 test case results and 26 smoke test results remain unchanged.
