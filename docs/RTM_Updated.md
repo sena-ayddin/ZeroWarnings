@@ -1,5 +1,5 @@
 
-# Requirements Traceability Matrix (RTM) -“ Updated
+# Requirements Traceability Matrix (RTM) - Updated
 
 **Project Name:** ISO 9001 Compliant IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
