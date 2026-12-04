@@ -37,9 +37,9 @@ The test execution results are recorded in this matrix. Completed, partially ver
 | FR-11 | Important user activities and ticket status changes are recorded in the audit log. | TC-10 | Audit log record verification | PASS |
 | FR-12 | Administrators can monitor ticket management and service performance. | TC-09 | Administrator access and monitoring check | PASS |
 | NFR-01 | The system provides a simple and understandable user interface. | Not Covered | No dedicated usability test case prepared yet. | Not Tested |
-| NFR-02 | Normal operations should respond within 3 seconds under expected usage. | TC-14 (supporting evidence only) | Database EXPLAIN and index checks; single API response-time observation (36 ms). No load test under expected usage. | Not Tested |
+| NFR-02 | Normal operations should respond within 3 seconds under expected usage. | TC-14 (supporting evidence only), DB Performance Tests | Five database indexes verified using EXPLAIN; SQL execution times measured using EXPLAIN ANALYZE with 214 tickets; single KPI API response time of 36 ms. Application-level load testing under expected usage is still required. | Partially Verified |
 | NFR-03 | Access to system functions is restricted according to user roles. | TC-07, TC-08, TC-09 | Role-based access control verification | PASS |
-| NFR-04 | Ticket and change request records should be accurate and reliable. | Not Covered | No dedicated reliability test case prepared yet. | Not Tested |
+| NFR-04 | Ticket and change request records should be accurate and reliable. | DB Data Consistency Tests (supporting evidence only) | Initial record counts verified; 210 synthetic tickets generated successfully; SLA priority, response and resolution deadline consistency verified with zero mismatched records. Full reliability testing is still required. | Partially Verified |
 | NFR-05 | The system should have a modular and maintainable structure. | Not Covered | No dedicated maintainability test case prepared yet. | Not Tested |
 | NFR-06 | The system should be compatible with modern web browsers. | Not Covered | No dedicated browser compatibility test case prepared yet. | Not Tested |
 | NFR-07 | Unauthorized changes to stored records should be prevented. | Not Covered | No dedicated data integrity test case prepared yet. | Not Tested |
@@ -266,6 +266,103 @@ The administrator accessed the KPI endpoint successfully. The API returned HTTP 
 
 **Result:** The administrator KPI endpoint returned HTTP 200 successfully. The observed response time was 36 ms, below the 3-second response time target. Average CSAT was null because no feedback records were available in this test dataset.
 
+
+---
+
+### 6.3 Supplementary Database Performance and Consistency Verification
+
+**Execution Date:** 5 December 2026
+
+**Test Environment:**
+
+- Database: MySQL / InnoDB
+- Main Database: helpdesk_db
+- Test Database: helpdesk_test_db
+- Test Tool: MySQL Workbench
+- Initial Tickets: 4
+- Synthetic Performance Tickets: 210
+- Total Test Tickets: 214
+
+#### 6.3.1 Database Performance Verification
+
+Five performance indexes were verified using EXPLAIN. SQL execution times were measured using EXPLAIN ANALYZE.
+
+| Verification | Index | Execution Time (ms) | Status |
+|---|---|---:|---|
+| User ticket retrieval | idx_tickets_user_id | 0.749 | PASS |
+| Assigned ticket retrieval | idx_tickets_assigned_to | 0.196 | PASS |
+| Date-based ticket filtering | idx_tickets_created_at | 0.0375 | PASS |
+| Audit record retrieval | idx_audit_logs_entity | 0.202 | PASS |
+| CSAT aggregation | idx_feedback_submitted_rating | 0.0209 | PASS |
+
+All five SQL queries were executed successfully.
+
+These measurements provide supporting evidence for NFR-02.
+
+#### 6.3.2 Database Data Consistency Verification
+
+| Verification | Expected Result | Actual Result | Status |
+|---|---:|---:|---|
+| Database table count | 6 | 6 | PASS |
+| Initial user count | 3 | 3 | PASS |
+| Initial SLA policy count | 4 | 4 | PASS |
+| Initial ticket count | 4 | 4 | PASS |
+| Initial change request count | 3 | 3 | PASS |
+| Synthetic performance tickets | 210 | 210 | PASS |
+| Total test tickets | 214 | 214 | PASS |
+| Duplicate performance records | 0 | 0 | PASS |
+| SLA priority and deadline mismatches | 0 | 0 | PASS |
+
+The performance seed script was updated to calculate response and resolution deadlines using the corresponding SLA policy values.
+
+The updated script was executed successfully in the separate test database.
+
+SLA consistency verification returned zero mismatched records.
+
+These checks provide supporting evidence for NFR-04 and database-level SLA data consistency.
+
+#### 6.3.3 Database Backup and Environment Separation
+
+| Verification | Actual Result | Status |
+|---|---|---|
+| Separate test database | helpdesk_test_db created | PASS |
+| Backup before cleanup | Export completed successfully | PASS |
+| Synthetic records removed from main database | 210 records deleted | PASS |
+| Remaining normal tickets | 4 records | PASS |
+| Remaining synthetic records in main database | 0 records | PASS |
+| Backup after cleanup | Export completed successfully | PASS |
+
+Performance records are maintained separately from the main development and demonstration database.
+
+#### 6.3.4 Verification Limitations
+
+- SQL execution times were measured locally.
+- Audit_Logs and Customer_Feedback were not tested with populated load datasets.
+- The CSAT EXPLAIN ANALYZE output was partially displayed. Index usage was confirmed through EXPLAIN.
+- SQL timing measurements were recorded before the final SLA seed update.
+- No execution-time comparison between indexed and non-indexed queries was performed.
+- SLA consistency checks use calendar minutes rather than application-level business-hour calculations.
+- SQL execution times do not represent complete API or application response times.
+- NFR-02 requires additional application-level load testing.
+- NFR-04 requires additional reliability and validation scenarios.
+- These supplementary database checks do not change the original TC-01 to TC-15 execution results.
+
+**Related Requirements:**
+
+- NFR-02: Partially Verified
+- NFR-04: Partially Verified
+
+**Supporting Documentation:**
+
+- DB_Performance_Notes.md
+- DB_Setup_Guide.md
+- database_design.md
+
+**Result:** Database-level performance, index usage, sample data consistency, SLA deadline consistency, and database environment separation were successfully verified within the tested scope.
+
+
 ## 7. Conclusion
 
 The supplementary backend smoke test was executed successfully, with 26 passed checks and no failures. The completed test results are recorded in the traceability matrix. TC-01, TC-03, and TC-04 passed their targeted SLA verification activities. FR-09 was successfully verified through the administrator KPI API, which returned the average CSAT value. Requirements marked as Not Covered remain outside the completed test scope.
+
+Supplementary database verification was completed using MySQL Workbench. Five performance indexes were verified, SQL execution times were measured, and 210 synthetic performance records were validated with zero SLA priority or deadline mismatches. NFR-02 and NFR-04 are marked as Partially Verified based on the available database-level evidence. Additional application-level performance and reliability testing is required for full verification.
