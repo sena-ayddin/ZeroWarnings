@@ -553,23 +553,34 @@ These supplementary checks are separate from TC-01 to TC-15 and the 26 backend s
 
 **Status:** PASS (index usage only)
 
+
 #### DB-TC-04 – SQL Execution Time Measurement
 
 **Related Requirement:** NFR-02 (supporting evidence only).
 
-**Steps:** Execute EXPLAIN ANALYZE for the representative queries with 214 tickets and record the final reported iterator timing in milliseconds.
+**Steps:** Execute EXPLAIN ANALYZE for the representative queries with 214 tickets after correcting the performance seed script. Record the reported iterator timings and actual output row counts.
 
-| Query | Observed time (ms) |
-|---|---:|
-| User ticket retrieval | 0.749 |
-| Assigned ticket retrieval | 0.196 |
-| Date-based ticket filtering | 0.0375 |
-| Audit record retrieval | 0.202 |
-| CSAT aggregation | 0.0209 |
+| Query | Actual Time (ms) | Actual Output Rows | Execution Method |
+|---|---:|---:|---|
+| User ticket retrieval | 0.071 - 0.312 | 143 | Index lookup |
+| Assigned ticket retrieval | 0.0258 - 0.174 | 108 | Index lookup |
+| Date-based ticket filtering | 0.024 - 0.024 | 0 | Index range scan |
+| Audit record retrieval | 0.244 - 0.244 | 0 | Index lookup |
+| CSAT aggregation | 0.212 - 0.212 | 1 | Aggregate with covering index scan |
+
+**Actual Result:** All five queries were executed successfully. The measured query plan execution times were below one millisecond under the tested database conditions.
 
 **Status:** Measurement completed; no application-level performance pass is claimed.
 
-Measurements were taken before the final SLA seed correction. Audit and feedback tables were empty, and the CSAT EXPLAIN ANALYZE output was partially displayed. Its index usage was verified separately using EXPLAIN. No indexed versus non-indexed timing comparison or application-level load test was performed.
+**Evidence:** [Database Test Evidence](evidence/Database_Tests/README.md)
+
+Measurements were repeated after the final SLA seed correction.
+
+The date-based query returned no matching tickets within the selected time interval. Audit and feedback tables were empty. The CSAT aggregate returned one result row despite having no matching feedback records.
+
+The complete EXPLAIN ANALYZE output was inspected for all five queries.
+
+No controlled indexed versus non-indexed timing comparison, concurrent user test or application-level load test was performed.
 
 #### DB-TC-05 – SLA Data Consistency
 
@@ -599,14 +610,46 @@ Measurements were taken before the final SLA seed correction. Audit and feedback
 
 **Status:** PASS (export and cleanup checks; backup restoration was not tested).
 
+
 #### Supplementary Database Verification Summary
 
-- Six checks passed within their stated scope; one timing measurement was completed.
+The seven supplementary database verification scenarios
+(DB-TC-01 to DB-TC-07) were completed within their defined scope.
+
+- Six verification scenarios passed.
+- One SQL execution time measurement scenario was completed.
 - NFR-02 and NFR-04 remain Partially Verified, as recorded in RTM_Updated.md.
 - NFR-07 is not fully verified by these checks.
-- Detailed SQL evidence and setup instructions: [DB_Performance_Notes.md](DB_Performance_Notes.md), [DB_Setup_Guide.md](DB_Setup_Guide.md), [database_design.md](database_design.md).
+
+### Database Test Evidence Summary
+
+| Test Category | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Reference SQL Queries | 7 | 7 | 0 |
+| EXPLAIN Index Verification | 5 | 5 | 0 |
+| EXPLAIN ANALYZE Measurements | 5 | 5 | 0 |
+| Total | 17 | 17 | 0 |
+
+All 17 documented database checks were completed successfully
+within their defined test scope.
+
+The 17 checks provide supporting evidence for the supplementary
+database verification scenarios and are not additional
+TC-01 to TC-15 test cases.
+
+Full application-level performance and reliability verification
+remains outstanding.
+
+**Supporting Documentation and Evidence:**
+
+- [Database Test Evidence](evidence/Database_Tests/README.md)
+- [Database Performance Notes](DB_Performance_Notes.md)
+- [Database Setup Guide](DB_Setup_Guide.md)
+- [Database Design](database_design.md)
+- [Requirements Traceability Matrix](RTM_Updated.md)
 
 ---
+
 
 ## 7. Conclusion
 
