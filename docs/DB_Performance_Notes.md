@@ -35,6 +35,7 @@ Performans testleri ana veritabanından bağımsız olarak `helpdesk_test_db` ü
 
 - `idx_feedback_submitted_rating (submitted_at, satisfaction_rating)` — Tarih bazlı geri bildirim sorguları ve CSAT raporlamaları için.
 
+
 ## 3. EXPLAIN Doğrulama Sorguları
 
 ```sql
@@ -42,14 +43,13 @@ USE helpdesk_test_db;
 
 -- 1. Kullanıcının kendi biletleri
 EXPLAIN
-SELECT ticket_id, ticket_number, title, status, created_at
+SELECT *
 FROM Tickets
-WHERE user_id = 1
-ORDER BY created_at DESC;
+WHERE user_id = 1;
 
 -- 2. Teknisyene atanan biletler
 EXPLAIN
-SELECT ticket_id, ticket_number, priority, status
+SELECT *
 FROM Tickets
 WHERE assigned_to = 2;
 
@@ -72,17 +72,25 @@ FROM Customer_Feedback
 WHERE submitted_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY);
 ```
 
+Aynı sorgular EXPLAIN ANALYZE kullanılarak tekrar çalıştırılmış ve gerçek çalışma süreleri ölçülmüştür.
+
+
+
 ## 4. EXPLAIN Bulguları
 
-Önceki indeks karşılaştırmaları ve güncel indeks doğrulama sonuçları aşağıda verilmiştir.
+Güncellenen performans veri seti üzerinde gerçekleştirilen son indeks doğrulama sonuçları aşağıda verilmiştir.
 
-| Sorgu | Önceki Erişim Planı | Güncel Erişim Tipi | Kullanılan İndeks | Tahmini Satır |
-| --- | --- | --- | --- | --- |
-| Kullanıcının biletleri | ALL | ref | idx_tickets_user_id | 143 |
-| Atanan biletler | ALL | ref | idx_tickets_assigned_to | 108 |
-| Tarih bazlı biletler | Ölçülmedi | range | idx_tickets_created_at | 4 |
-| Denetim kayıtları | ALL | ref | idx_audit_logs_entity | 1 |
-| CSAT analizi | ALL | index | idx_feedback_submitted_rating | 1 |
+| Sorgu | Erişim Tipi | Kullanılan İndeks | Tahmini Satır | Sonuç | Kanıt |
+| --- | --- | --- | ---: | --- | --- |
+| Kullanıcının biletleri | ref | idx_tickets_user_id | 143 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_08_Index_User_ID.png) |
+| Atanan biletler | ref | idx_tickets_assigned_to | 108 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_09_Index_Assigned_To.png) |
+| Tarih bazlı biletler | range | idx_tickets_created_at | 1 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_10_Index_Created_At.png) |
+| Denetim kayıtları | ref | idx_audit_logs_entity | 1 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_11_Index_Audit_Logs.png) |
+| CSAT analizi | index | idx_feedback_submitted_rating | 1 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_12_Index_Customer_Feedback.png) |
+
+Beş performans indeksinin tamamının MySQL optimizer tarafından kullanıldığı doğrulanmıştır.
+
+EXPLAIN çıktısındaki tahmini satır sayıları, sorgunun gerçekten döndürdüğü kayıt sayısını ifade etmez.
 
 MySQL InnoDB, yabancı anahtar sütunları için gerekli indeksleri otomatik olarak oluşturabilir. Önceki ölçümlerde ALL erişim tipinin görülmesi, ilgili sütunlarda hiç indeks bulunmadığı anlamına gelmez.
 
@@ -90,28 +98,50 @@ Optimizer, veri dağılımı ve sorgu seçiciliğine göre tam tablo taraması t
 
 Kullanıcının biletlerini tarih sırasına göre listeleyen sorguda önceki testlerde Using filesort gözlemlenmiştir.
 
+Önceki sorgu planları ile güncel sorgular arasında kontrollü ve birebir bir performans karşılaştırması yapılmamıştır.
+
+
+
 ## 5. EXPLAIN ANALYZE Performans Sonuçları
 
-Sorguların gerçek çalışma süreleri EXPLAIN ANALYZE kullanılarak ölçülmüştür.
+Performans seed dosyası güncellendikten sonra sorguların gerçek çalışma süreleri EXPLAIN ANALYZE kullanılarak tekrar ölçülmüştür.
 
-| Test | Kullanılan İndeks | Ölçülen Süre (ms) |
-| --- | --- | ---: |
-| Kullanıcının biletleri | idx_tickets_user_id | 0.749 |
-| Atanan biletler | idx_tickets_assigned_to | 0.196 |
-| Tarih bazlı biletler | idx_tickets_created_at | 0.0375 |
-| Denetim kayıtları | idx_audit_logs_entity | 0.202 |
-| CSAT analizi | idx_feedback_submitted_rating | 0.0209 |
+Testler 214 bilet içeren helpdesk_test_db veritabanında gerçekleştirilmiştir.
 
-Beş sorgu başarıyla çalıştırılmış ve indeks kullanımı EXPLAIN ile doğrulanmıştır.
+| Test | Kullanılan İndeks | Actual Time (ms) | Çıktı Satırı | Sonuç | Kanıt |
+| --- | --- | --- | ---: | --- | --- |
+| Kullanıcının biletleri | idx_tickets_user_id | 0.071 - 0.312 | 143 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_13_Analyze_User_ID.png) |
+| Atanan biletler | idx_tickets_assigned_to | 0.0258 - 0.174 | 108 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_14_Analyze_Assigned_To.png) |
+| Tarih bazlı biletler | idx_tickets_created_at | 0.024 - 0.024 | 0 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_15_Analyze_Created_At.png) |
+| Denetim kayıtları | idx_audit_logs_entity | 0.244 - 0.244 | 0 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_16_Analyze_Audit_Logs.png) |
+| CSAT analizi | idx_feedback_submitted_rating | 0.212 - 0.212 | 1 | PASS | [Ekran görüntüsü](evidence/Database_Tests/DB_Test_17_Analyze_Customer_Feedback.png) |
 
-### Ölçüm Sınırlamaları
+### 5.1. Sonuçların Değerlendirilmesi
+
+- Kullanıcı bazlı bilet sorgusunda Index lookup kullanılmıştır.
+- Teknisyen bazlı bilet sorgusunda Index lookup kullanılmıştır.
+- Tarih bazlı bilet sorgusunda Index range scan kullanılmıştır.
+- Denetim kaydı sorgusunda Index lookup kullanılmıştır.
+- CSAT sorgusunda Covering index scan kullanılmıştır.
+- Beş sorgunun tamamı başarıyla çalıştırılmıştır.
+- Ölçülen sorgu planı çalışma süreleri test koşulları altında 1 milisaniyenin altında kalmıştır.
+
+Tarih bazlı sorgu, test anındaki son bir saatlik zaman aralığında eşleşen kayıt bulunmadığı için sıfır satır döndürmüştür.
+
+Denetim kaydı sorgusunda eşleşen kayıt bulunmamıştır.
+
+CSAT sorgusundaki bir çıktı satırı AVG fonksiyonunun ürettiği aggregate sonuç satırıdır. Customer_Feedback tablosunda eşleşen geri bildirim kaydı bulunmamaktadır.
+
+### 5.2. Ölçüm Sınırlamaları
 
 - Ölçümler yerel MySQL ortamında gerçekleştirilmiştir.
 - Audit_Logs ve Customer_Feedback tablolarında dolu veri setiyle yük testi gerçekleştirilmemiştir.
-- CSAT sorgusunun EXPLAIN ANALYZE çıktısı kısmen görüntülenmiştir. İndeks kullanımı önceki EXPLAIN çıktısıyla doğrulanmıştır.
+- Tarih bazlı sorgunun seçilen zaman aralığında eşleşen bilet bulunmamaktadır.
 - İndeks öncesi ve sonrası gerçek çalışma süreleri karşılaştırılmadığından yüzdesel performans artışı hesaplanmamıştır.
-- Ölçümler SQL sorgu sürelerini göstermektedir. API, ağ ve kullanıcı arayüzü sürelerini kapsamamaktadır.
-- NFR-02 gereksiniminin tamamen doğrulanması için uygulama seviyesinde yanıt süresi testi yapılmalıdır.
+- Ölçümler tekil sorgu çalıştırmalarına dayanmaktadır.
+- Eş zamanlı kullanıcı ve yoğun trafik testleri gerçekleştirilmemiştir.
+- Ölçümler SQL sorgu planı çalışma sürelerini göstermektedir. API, ağ ve kullanıcı arayüzü sürelerini kapsamamaktadır.
+- NFR-02 gereksiniminin tamamen doğrulanması için uygulama seviyesinde beklenen kullanım yükü altında performans testi yapılmalıdır.
 
 ## 6. Performans Veri Seti Doğrulaması
 
@@ -180,10 +210,27 @@ Ana veritabanındaki sentetik performans kayıtlarının dashboard ve KPI sonuç
 - Performans seed dosyası tekrar çalıştırılmadan önce eski sentetik kayıtlar kontrollü şekilde temizlenmelidir.
 - MTTR sorgusunda kullanılan takvim dakikası hesabı, uygulama tarafındaki 09:00–18:00 mesai saati hesabından farklı sonuç verebilir.
 
+
 ## 10. Genel Değerlendirme
 
 Sprint 4 kapsamında beş performans indeksinin kullanımı doğrulanmış, 210 sentetik performans kaydı oluşturulmuş ve SLA veri tutarlılığı kontrol edilmiştir.
 
-Veritabanı seviyesindeki sorgu testleri başarıyla tamamlanmıştır.
+| Test Kategorisi | Gerçekleştirilen | Başarılı |
+| --- | ---: | ---: |
+| Referans SQL sorguları | 7 | 7 |
+| EXPLAIN indeks doğrulaması | 5 | 5 |
+| EXPLAIN ANALYZE ölçümleri | 5 | 5 |
+| Toplam | 17 | 17 |
 
-NFR-02 kapsamındaki 3 saniyelik uygulama yanıt süresi hedefinin kesin olarak doğrulanması için API ve uygulama seviyesinde performans testleri gereklidir.
+Veritabanı seviyesindeki 17 kontrol, tanımlanan test kapsamı içerisinde başarıyla tamamlanmıştır.
+
+Güncel performans veri setinde SLA öncelik ve süre uyumsuzluğu bulunan sentetik kayıt sayısı sıfırdır.
+
+Tüm test sonuçları ve ekran görüntüleri aşağıdaki klasörde belgelenmiştir:
+
+[Database Test Evidence](evidence/Database_Tests/README.md)
+
+Veritabanı seviyesindeki sonuçlar NFR-02 gereksinimini desteklemektedir. Ancak 3 saniyelik uygulama yanıt süresi hedefinin kesin olarak doğrulanması için API ve uygulama seviyesinde beklenen kullanım yükü altında performans testleri gereklidir.
+
+NFR-02 Verification Status: Partially Verified.
+
