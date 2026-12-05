@@ -283,21 +283,48 @@ The administrator accessed the KPI endpoint successfully. The API returned HTTP 
 - Synthetic Performance Tickets: 210
 - Total Test Tickets: 214
 
+
 #### 6.3.1 Database Performance Verification
 
-Five performance indexes were verified using EXPLAIN. SQL execution times were measured using EXPLAIN ANALYZE.
+Five performance indexes were verified using EXPLAIN.
+SQL execution times were measured again using EXPLAIN ANALYZE
+after correcting the performance seed script.
 
-| Verification | Index | Execution Time (ms) | Status |
-|---|---|---:|---|
-| User ticket retrieval | idx_tickets_user_id | 0.749 | PASS |
-| Assigned ticket retrieval | idx_tickets_assigned_to | 0.196 | PASS |
-| Date-based ticket filtering | idx_tickets_created_at | 0.0375 | PASS |
-| Audit record retrieval | idx_audit_logs_entity | 0.202 | PASS |
-| CSAT aggregation | idx_feedback_submitted_rating | 0.0209 | PASS |
+| Verification | Index | Execution Time (ms) | Actual Output Rows | Status |
+|---|---|---:|---:|---|
+| User ticket retrieval | idx_tickets_user_id | 0.312 | 143 | PASS |
+| Assigned ticket retrieval | idx_tickets_assigned_to | 0.174 | 108 | PASS |
+| Date-based ticket filtering | idx_tickets_created_at | 0.024 | 0 | PASS |
+| Audit record retrieval | idx_audit_logs_entity | 0.244 | 0 | PASS |
+| CSAT aggregation | idx_feedback_submitted_rating | 0.212 | 1 | PASS |
 
 All five SQL queries were executed successfully.
 
+The CSAT aggregate returned one output row despite having
+no matching feedback records.
+
+All measured query plan execution times were below one
+millisecond under the tested database conditions.
+
+### Supplementary Database Test Summary
+
+| Test Category | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Reference SQL Queries | 7 | 7 | 0 |
+| EXPLAIN Index Verification | 5 | 5 | 0 |
+| EXPLAIN ANALYZE Measurements | 5 | 5 | 0 |
+| Total | 17 | 17 | 0 |
+
+All 17 database checks were completed successfully
+within their defined test scope.
+
+Test screenshots and detailed results are available in:
+
+[Database Test Evidence](evidence/Database_Tests/README.md)
+
 These measurements provide supporting evidence for NFR-02.
+They do not replace application-level performance testing.
+
 
 #### 6.3.2 Database Data Consistency Verification
 
@@ -334,15 +361,21 @@ These checks provide supporting evidence for NFR-04 and database-level SLA data 
 
 Performance records are maintained separately from the main development and demonstration database.
 
+
 #### 6.3.4 Verification Limitations
 
 - SQL execution times were measured locally.
+- Performance measurements were repeated after the final SLA seed update.
 - Audit_Logs and Customer_Feedback were not tested with populated load datasets.
-- The CSAT EXPLAIN ANALYZE output was partially displayed. Index usage was confirmed through EXPLAIN.
-- SQL timing measurements were recorded before the final SLA seed update.
-- No execution-time comparison between indexed and non-indexed queries was performed.
+- The date-based ticket query returned no matching records within the selected time interval.
+- The CSAT aggregate returned one result row with no matching feedback records.
+- No controlled execution-time comparison between indexed and non-indexed queries was performed.
+- Performance measurements represent individual query executions.
+- Concurrent user and application-level load tests were not performed.
 - SLA consistency checks use calendar minutes rather than application-level business-hour calculations.
 - SQL execution times do not represent complete API or application response times.
+- Parameterized INSERT and UPDATE reference templates were not executed as standalone SQL tests.
+- Backup restoration was not tested.
 - NFR-02 requires additional application-level load testing.
 - NFR-04 requires additional reliability and validation scenarios.
 - These supplementary database checks do not change the original TC-01 to TC-15 execution results.
@@ -352,13 +385,13 @@ Performance records are maintained separately from the main development and demo
 - NFR-02: Partially Verified
 - NFR-04: Partially Verified
 
+
 **Supporting Documentation:**
 
-- DB_Performance_Notes.md
-- DB_Setup_Guide.md
-- database_design.md
-
-**Result:** Database-level performance, index usage, sample data consistency, SLA deadline consistency, and database environment separation were successfully verified within the tested scope.
+- [Database Performance Notes](DB_Performance_Notes.md)
+- [Database Setup Guide](DB_Setup_Guide.md)
+- [Database Design](database_design.md)
+- [Database Test Evidence](evidence/Database_Tests/README.md)
 
 
 ## 7. Conclusion
