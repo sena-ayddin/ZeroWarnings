@@ -1,8 +1,32 @@
-
 const API_BASE_URL = "http://localhost:3000/api";
 
 function getAuthToken() {
-  return localStorage.getItem("token");
+  const token = localStorage.getItem("token");
+  if (!token) return null;
+
+  try {
+    const parts = token.split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(atob(parts[1]));
+      if (payload.exp && Date.now() >= payload.exp * 1000) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        return null;
+      }
+    }
+  } catch (e) {
+   
+  }
+  return token;
+}
+
+function requireAuth() {
+  const token = getAuthToken();
+  if (!token) {
+    window.location.href = "login.html?expired=1";
+    return false;
+  }
+  return true;
 }
 
 function getAuthHeaders() {
@@ -21,7 +45,7 @@ function handleUnauthorized(status) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     if (!window.location.pathname.endsWith("login.html")) {
-      window.location.href = "login.html";
+      window.location.href = "login.html?expired=1";
     }
   }
 }
@@ -37,7 +61,7 @@ async function loginAPI(email, password) {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Login failed. Please check your credentials.");
+    throw new Error(data.message || data.error?.message || "Giriş başarısız. E-posta veya şifrenizi kontrol edin.");
   }
 
   if (data.token) {
@@ -65,7 +89,7 @@ async function createTicketAPI(ticketData) {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to create support ticket.");
+    throw new Error(data.message || data.error?.message || "Destek bileti oluşturulamadı.");
   }
   return data;
 }
@@ -79,7 +103,7 @@ async function getTicketsAPI() {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to fetch tickets.");
+    throw new Error(data.message || data.error?.message || "Biletler yüklenemedi.");
   }
   return data.tickets || data.data || [];
 }
@@ -94,7 +118,7 @@ async function updateTicketStatusAPI(ticketId, status) {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to update ticket status.");
+    throw new Error(data.message || data.error?.message || "Bilet durumu güncellenemedi.");
   }
   return data;
 }
@@ -108,23 +132,9 @@ async function getKPIAPI() {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to fetch KPI metrics.");
+    throw new Error(data.message || data.error?.message || "KPI verileri alınamadı.");
   }
   return data.kpi || data.data || data;
-}
-
-async function getFeedbackResultsAPI() {
-  const response = await fetch(`${API_BASE_URL}/feedback`, {
-    method: "GET",
-    headers: getAuthHeaders()
-  });
-
-  handleUnauthorized(response.status);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to fetch feedback results.");
-  }
-  return data;
 }
 
 async function getSlaAlertsAPI() {
@@ -136,7 +146,7 @@ async function getSlaAlertsAPI() {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to fetch SLA alerts.");
+    throw new Error(data.message || data.error?.message || "SLA uyarıları yüklenemedi.");
   }
   return data.alerts || data.tickets || data.data || (Array.isArray(data) ? data : []);
 }
@@ -151,7 +161,7 @@ async function createChangeRequestAPI(crData) {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to submit change request.");
+    throw new Error(data.message || data.error?.message || "Değişiklik talebi gönderilemedi.");
   }
   return data;
 }
@@ -165,30 +175,22 @@ async function getChangeRequestsAPI() {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to fetch change requests.");
+    throw new Error(data.message || data.error?.message || "Değişiklik talepleri listelenemedi.");
   }
   return data.changeRequests || data.change_requests || data.requests || data.data || (Array.isArray(data) ? data : []);
 }
 
-async function decideChangeRequestAPI(id, decision) {
-  const statusVal = decision === "approve" ? "Approved" : "Rejected";
-  let response = await fetch(`${API_BASE_URL}/change-requests/${id}/status`, {
+async function updateChangeRequestStatusAPI(id, status) {
+  const response = await fetch(`${API_BASE_URL}/change-requests/${id}/status`, {
     method: "PATCH",
     headers: getAuthHeaders(),
-    body: JSON.stringify({ status: statusVal })
+    body: JSON.stringify({ status })
   });
-
-  if (response.status === 404) {
-    response = await fetch(`${API_BASE_URL}/change-requests/${id}/${decision}`, {
-      method: "PATCH",
-      headers: getAuthHeaders()
-    });
-  }
 
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || `Failed to ${decision} change request.`);
+    throw new Error(data.message || data.error?.message || `Değişiklik talebi durumu (${status}) güncellenemedi.`);
   }
   return data;
 }
@@ -203,7 +205,7 @@ async function submitFeedbackAPI(ticketNumber, feedbackData) {
   handleUnauthorized(response.status);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || data.error?.message || "Failed to submit survey feedback.");
+    throw new Error(data.message || data.error?.message || "Memnuniyet anketi gönderilemedi.");
   }
   return data;
 }
