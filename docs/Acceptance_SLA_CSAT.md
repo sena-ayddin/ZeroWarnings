@@ -1,5 +1,4 @@
 
-
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
@@ -35,8 +34,13 @@ The repository's SLA worker uses the active row in `SLA_Policies` to read `resol
 | SLA-04 | 150% / Level 3 escalation | Prepare an open ticket at or above escalation threshold + 50 percentage points. | `escalation_level` advances to 3 and `SLA_ESCALATED_LEVEL_3` is recorded. | [Record result, ticket number, screenshot/log] | NOT RUN |
 | SLA-05 | Resolved ticket is not escalated by worker | Resolve a test ticket before a later worker scan. | Worker does not process the resolved ticket as an open unresolved ticket. | [Record result, ticket number, screenshot/log] | NOT RUN |
 | SLA-06 | SLA alerts access | Call `GET /api/sla/alerts` with Technician, Administrator, and Employee tokens. | Technician and Administrator can access; Employee is denied. Returned alert list contains only WARNING/ESCALATED tickets. | [Record HTTP status and response] | NOT RUN |
+| SLA-07 | Database policy refresh | Change one active priority policy in a test database, wait for refresh or restart the API, then create/read a ticket of that priority. | Ticket deadline and API SLA status reflect the refreshed duration and thresholds. Record the policy row and API response. | [Record policy values, ticket number, response, timestamp] | NOT RUN |
+| SLA-08 | Policy update for existing ticket | Create a ticket, then change its linked policy values and compare API SLA status with the next worker scan. | Any difference caused by service latest-priority values versus the ticket-linked policy row is identified and documented; do not assume both paths use the same policy snapshot. | [Record before/after policy values, API status, worker audit event] | NOT RUN |
+| SLA-09 | Missing/invalid linked policy | In a disposable test database, test an open ticket whose linked policy is missing or has a non-positive resolution duration. | Worker skips the ticket when resolution duration is invalid; no warning/escalation event is claimed. Restore test data afterward. | [Record ticket/policy state and worker log] | NOT RUN |
 
-**Important implementation note:** `slaWorker.js` reads the database policy duration and thresholds for its background checks. However, the current `slaService.js` used by ticket deadline/status calculations still uses the priority constants in `backend/src/config/slaPolicies.js` (Low 960, Medium 480, High 240, Critical 120 business minutes). In addition, the worker's Level 3 threshold is based on the database escalation threshold plus 50 percentage points. Verify that database policy values and UI/API SLA status calculations agree before claiming full SLA acceptance.
+**Important implementation note:** `slaService.js` starts with the default durations in `backend/src/config/slaPolicies.js`. `app.js` calls `refreshPolicies(pool)` after the database connection check and every five minutes, updating the in-memory durations and warning/escalation thresholds from active `SLA_Policies` rows. The ticket deadline/status calculations use these refreshed in-memory values. Separately, `slaWorker.js` reads the policy row linked to each ticket through `Tickets.sla_policy_id`; it skips a ticket if that row has no valid positive resolution duration. Missing/zero warning and escalation thresholds fall back to 75% and 100%, and Level 3 is the escalation threshold plus 50 percentage points.
+
+**Policy-update test required:** if a policy is changed after a ticket is created, the service may use the latest policy for that priority while the worker uses the policy row linked to the existing ticket. Test and record this case before claiming that the two paths are fully aligned. Keep the execution status as NOT RUN until the tests have actually been performed.
 
 ## 4. CSAT acceptance tests
 
@@ -123,7 +127,7 @@ For every failed test, record:
 
 | Area | Total tests | Passed | Failed | Not run | Notes |
 |---|---:|---:|---:|---:|---|
-| SLA | 6 | 0 | 0 | 6 | Update after execution |
+| SLA | 9 | 0 | 0 | 9 | Update after execution |
 | CSAT | 9 | 0 | 0 | 9 | Update after execution |
 
 **Acceptance decision:** NOT YET DETERMINED. Complete the tests on the final integrated build and replace the summary counts with actual results.
