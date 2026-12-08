@@ -1,8 +1,11 @@
+[Acceptance_SLA_CSAT.md](https://github.com/user-attachments/files/36043544/Acceptance_SLA_CSAT.md)
+
+
 
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
-**Version:** 1.0  
+**Version:** 1.1
 **Execution status:** NOT RUN – complete the result and evidence fields during the final integrated UI/API test.
 
 ## 1. Purpose
@@ -24,7 +27,7 @@ This document defines the end-to-end acceptance checks for SLA warning/escalatio
 
 ## 3. SLA acceptance tests
 
-The repository's SLA worker uses the active row in `SLA_Policies` to read `resolution_time_minutes`, `warning_threshold_percent`, and `escalation_threshold_percent`. Defaults in the schema/seed are expected to be 75% warning and 100% escalation; Level 3 is calculated as the escalation threshold plus 50 percentage points (150% when the configured escalation threshold is 100%). The worker checks open tickets periodically; its default interval is 60 seconds and its minimum is 15 seconds.
+The repository's SLA worker uses the `SLA_Policies` row linked to each ticket through `Tickets.sla_policy_id` to read `resolution_time_minutes`, `warning_threshold_percent`, and `escalation_threshold_percent`. Defaults in the schema/seed are expected to be 75% warning and 100% escalation; Level 3 is calculated as the escalation threshold plus 50 percentage points (150% when the configured escalation threshold is 100%). The worker checks open tickets periodically; its default interval is 60 seconds and its minimum is 15 seconds.
 
 | Test ID | Scenario | Procedure | Expected result | Actual result / evidence | Status |
 |---|---|---|---|---|---|
