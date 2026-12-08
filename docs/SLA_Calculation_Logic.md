@@ -5,7 +5,7 @@
 **Project Code:** SDS-07  
 **Standard:** ISO 9001:2015  
 **Responsible:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
-**Version:** 1.2
+**Version:** 1.3
 
 ## 1. Purpose
 
@@ -63,7 +63,9 @@ This example assumes Monday and Tuesday are normal working days and no public-ho
 
 ## 6. SLA status returned by the service
 
-`getSlaStatus()` calculates the elapsed business minutes, remaining business minutes, percentage elapsed, deadline, and status. The service uses the priority constants in `slaPolicies.js` and the warning/escalation constants exported by that configuration.
+`getSlaStatus()` calculates the elapsed business minutes, remaining business minutes, percentage elapsed, deadline, and status. The service starts with the default values in `backend/src/config/slaPolicies.js`. When `refreshPolicies()` successfully reads active rows from `SLA_Policies`, it updates the in-memory resolution targets and per-priority warning/escalation thresholds. If the database read fails, the last valid in-memory values are retained; priorities without an active valid database row are reset to their configured defaults.
+
+The application entry point calls `refreshPolicies(pool)` after the database connection check and schedules another refresh every five minutes. The default values remain the fallback values, not the only values used at runtime.
 
 | Status | Current service condition |
 |---|---|
@@ -111,19 +113,19 @@ The worker performs one check immediately when started and then uses the configu
 
 ## 10. Important implementation alignment note
 
-The current repository contains two policy paths that must be considered during final acceptance:
+The current repository uses the database policy values in more than one way, and the policy source must be considered during final acceptance:
 
-1. `ticketController.js` reads the active `SLA_Policies` row to set `response_due_at`, but calculates `resolution_due_at` using `slaService.calculateSlaDeadline()`, which uses the priority constants in `backend/src/config/slaPolicies.js`.
-2. `slaWorker.js` reads `resolution_time_minutes` and threshold percentages from `SLA_Policies` for its background warning/escalation decisions.
-3. `slaService.getSlaStatus()` also uses the priority constants rather than reading the database policy row.
+1. `ticketController.js` reads the first active policy row for the ticket priority. It uses that row's `response_time_minutes` for `response_due_at` and stores its `sla_policy_id` on the ticket.
+2. `app.js` calls `slaService.refreshPolicies(pool)` after the database connection check and every five minutes afterward. This updates the in-memory `SLA_POLICIES` resolution targets and the warning/escalation thresholds used by `calculateSlaDeadline()` and `getSlaStatus()`.
+3. `slaWorker.js` reads `resolution_time_minutes` and threshold percentages from the policy row linked to each ticket through `Tickets.sla_policy_id`. It skips a ticket if its linked policy has no valid positive resolution duration. Missing/zero warning and escalation thresholds fall back to 75% and 100% respectively. Level 3 is the configured escalation threshold plus 50 percentage points.
 
-Therefore, if database policy values differ from the constants, the deadline/status shown by the API and the background worker's threshold decisions may not align. This is a known integration point to verify with Sena/Elif before marking SLA acceptance complete. Do not describe the SLA calculation as fully database-driven until the code paths are aligned and tested.
+**Policy-update consideration:** the service status/deadline calculation uses the latest refreshed policy for a priority, while the worker uses the policy row linked to each existing ticket. If a policy is edited after tickets have been created, those two paths can use different policy versions for existing tickets. This must be checked with Sena/Elif and tested before claiming complete alignment. Do not state that every existing ticket is guaranteed to use an identical policy snapshot in both paths.
 
 ## 11. Code references
 
 | File | Responsibility |
 |---|---|
-| `backend/src/config/slaPolicies.js` | Priority constants and default thresholds used by SLA service |
+| `backend/src/config/slaPolicies.js` | Default priority durations and warning/escalation thresholds used as fallback values |
 | `backend/src/services/slaService.js` | Business-time calculation, deadline, and ticket SLA status |
 | `backend/src/services/slaWorker.js` | Periodic database-backed warning/escalation monitor |
 | `backend/src/controllers/ticketController.js` | Ticket creation and resolution deadline assignment |
@@ -141,8 +143,10 @@ Therefore, if database policy values differ from the constants, the deadline/sta
 - [ ] Verify Level 3 escalation at threshold + 50 percentage points.
 - [ ] Verify resolved tickets are not processed by the background worker.
 - [ ] Verify Technician and Administrator access to `/api/sla/alerts` and Employee denial.
-- [ ] Confirm DB policy values and SLA service constants produce consistent results.
+- [ ] Confirm active database policy values are loaded by `refreshPolicies()` and are reflected in ticket deadline/status calculations.
+- [ ] Confirm the worker uses the policy linked to each ticket and document/test behavior when a policy is missing or changed after ticket creation.
+- [ ] Confirm database read failure retains the last valid service values and that missing/invalid priority rows use configured defaults.
 
 ## 13. Conclusion
 
-The current implementation provides business-time deadline calculation, SLA status information, a periodic background worker, warning and escalation audit events, and a role-protected SLA alerts endpoint. Final acceptance requires executed tests and confirmation that the database policy values and constant-based SLA service calculations remain aligned.
+The current implementation provides business-time deadline calculation, SLA status information, database policy refresh with configured defaults, a periodic background worker, warning and escalation audit events, and a role-protected SLA alerts endpoint. Final acceptance requires executed tests, including the policy-update consideration described in Section 10. This document describes implementation behavior; it does not mark unexecuted acceptance tests as passed.
