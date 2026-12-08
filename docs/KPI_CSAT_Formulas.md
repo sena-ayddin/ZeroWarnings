@@ -4,7 +4,7 @@
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Responsible:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
-**Version:** 1.1
+**Version:** 1.2
 
 ## 1. Purpose
 
@@ -133,5 +133,5 @@ Example request body:
 - KPI endpoints must be checked with an Administrator token; Employee and Technician access should be denied by the route authorization middleware.
 - `resolved_this_month` uses the current UTC month start in the KPI controller and `resolved_at` in the database query.
 - The FCR calculation is an agreed implementation proxy based on `escalation_level = 1`.
-- The current SLA service uses priority constants for resolution deadline/status calculations. The background SLA worker separately reads the database policy duration and thresholds. This difference should be reviewed during final integration so that dashboard status and background escalation use consistent policy values.
+- The SLA service starts with the configured priority defaults, then `app.js` refreshes its in-memory resolution targets and warning/escalation thresholds from active `SLA_Policies` rows at startup and every five minutes. The background worker reads the policy row linked to each ticket. If a policy is edited after a ticket is created, the service may use the latest policy for that priority while the worker continues using the ticket-linked policy row. Verify this policy-update scenario with the integrated build before claiming that all existing tickets use an identical policy snapshot.
 - No numerical KPI result should be reported as a project result without identifying the dataset and the time the API was queried.
