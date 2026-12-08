@@ -1,7 +1,3 @@
-[Acceptance_SLA_CSAT.md](https://github.com/user-attachments/files/36043544/Acceptance_SLA_CSAT.md)
-
-
-
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
