@@ -2,134 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Service Desk Dashboard | IT Service Desk</title>
+  <link rel="stylesheet" href="css/style.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: #f3f6fb;
-      color: #1e293b;
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .app-container {
-      display: flex;
-      width: 100%;
-    }
-
-    .sidebar {
-      width: 250px;
-      background-color: #0f2147;
-      color: #94a3b8;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      padding: 24px 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 32px;
-      padding-left: 8px;
-    }
-
-    .brand svg {
-      width: 24px;
-      height: 24px;
-      fill: none;
-      stroke: #3b82f6;
-      stroke-width: 2;
-    }
-
-    .sidebar nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .nav-item:hover {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
-    }
-
-    .nav-item.active {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
-
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
-    .top-header {
-      height: 64px;
-      background-color: #f3f6fb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-    }
-
-    .header-label {
-      font-size: 14px;
-      font-weight: 500;
-      color: #475569;
-    }
-
-    .logout-btn {
-      padding: 6px 12px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      cursor: pointer;
-    }
-
-    .content {
-      padding: 8px 40px 40px 40px;
-    }
-
-    .page-title {
-      font-size: 26px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .page-subtitle {
-      font-size: 14px;
-      color: #64748b;
-      margin-bottom: 24px;
-    }
-
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -163,14 +39,6 @@
       margin-top: 6px;
     }
 
-    .panel-card, .full-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
     .panel-title {
       font-size: 16px;
       font-weight: 700;
@@ -178,41 +46,9 @@
       margin-bottom: 16px;
     }
 
-    .table-base {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    .table-base th {
-      text-align: left;
-      padding: 12px 14px;
-      background-color: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .table-base td {
-      padding: 13px 14px;
-      border-bottom: 1px solid #f1f5f9;
-      color: #334155;
-    }
-
-    .badge-escalated {
-      color: #dc2626;
-      font-weight: 700;
-    }
-
-    .badge-warning {
-      color: #d97706;
-      font-weight: 700;
-    }
-
-    .badge-ontrack {
-      color: #16a34a;
-      font-weight: 600;
-    }
+    .badge-escalated { color: #dc2626; font-weight: 700; }
+    .badge-warning { color: #d97706; font-weight: 700; }
+    .badge-ontrack { color: #16a34a; font-weight: 600; }
 
     .action-btns {
       display: flex;
@@ -229,35 +65,14 @@
       border: 1px solid transparent;
     }
 
-    .btn-progress {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
+    .btn-progress { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-progress:hover { background: #dbeafe; }
 
-    .btn-progress:hover {
-      background: #dbeafe;
-    }
+    .btn-resolved { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .btn-resolved:hover { background: #dcfce7; }
 
-    .btn-resolved {
-      background: #f0fdf4;
-      color: #15803d;
-      border-color: #bbf7d0;
-    }
-
-    .btn-resolved:hover {
-      background: #dcfce7;
-    }
-
-    .btn-closed {
-      background: #f1f5f9;
-      color: #334155;
-      border-color: #cbd5e1;
-    }
-
-    .btn-closed:hover {
-      background: #e2e8f0;
-    }
+    .btn-closed { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .btn-closed:hover { background: #e2e8f0; }
 
     .escalation-box {
       background-color: #ffffff;
@@ -310,6 +125,8 @@
       <main class="content">
         <h1 class="page-title">Service Desk Dashboard</h1>
         <p class="page-subtitle">Live KPI metrics, SLA countdowns, and ticket status management</p>
+
+        <div id="dashErrorBanner" class="alert-banner-error"></div>
 
         <div class="metrics-grid">
           <div class="metric-card">
@@ -387,9 +204,21 @@
 
   <script src="js/api.js"></script>
   <script>
+    function showDashError(msg) {
+      const el = document.getElementById("dashErrorBanner");
+      el.innerText = msg;
+      el.style.display = "block";
+    }
+
+    function hideDashError() {
+      const el = document.getElementById("dashErrorBanner");
+      el.style.display = "none";
+      el.innerText = "";
+    }
+
     function formatMinutes(minutes) {
       if (minutes === null || minutes === undefined || isNaN(minutes)) return "N/A";
-      const roundedMinutes = Math.ceil(Number(minutes));
+      const roundedMinutes = Math.floor(Number(minutes));
       if (roundedMinutes <= 0) return "00:00 (Breached)";
       const hrs = String(Math.floor(roundedMinutes / 60)).padStart(2, "0");
       const mins = String(roundedMinutes % 60).padStart(2, "0");
@@ -408,36 +237,48 @@
     }
 
     async function changeTicketStatus(ticketId, newStatus) {
+      hideDashError();
       try {
         await updateTicketStatusAPI(ticketId, newStatus);
         await loadDashboardData();
       } catch (error) {
-        alert(error.message);
+        showDashError(error.message);
       }
     }
 
-        async function loadKPICards() {
+    async function loadKPICards() {
       try {
         const kpi = await getKPIAPI();
-        const na = (v) => (v === null || v === undefined ? "N/A" : v);
+        const total = kpi.total_tickets ?? kpi.totalTickets ?? "-";
+        const open = kpi.open_tickets ?? kpi.openTickets ?? kpi.active_tickets ?? "-";
+        const resolved = kpi.resolved_tickets ?? kpi.resolvedTickets ?? kpi.closed_tickets ?? "-";
+        const breached = kpi.breached_tickets ?? kpi.sla_breached ?? 0;
 
-        document.getElementById("kpiTotalTickets").innerText = na(kpi.total_tickets);
-        document.getElementById("kpiOpenTickets").innerText = `Open / Active: ${na(kpi.open_tickets)}`;
+        let compliance = kpi.sla_compliance_rate ?? kpi.slaComplianceRate ?? kpi.sla_compliance;
+        if (compliance !== undefined && compliance !== null) {
+          compliance = typeof compliance === "number" ? `${Math.round(compliance)}%` : compliance;
+        } else {
+          compliance = "100%";
+        }
 
-        const compliance = kpi.sla_compliance_percent;
-        document.getElementById("kpiSlaCompliance").innerText =
-          compliance == null ? "N/A" : `${Math.round(compliance)}%`;
-        document.getElementById("kpiBreachedCount").innerText =
-          `FCR: ${kpi.fcr_percent == null ? "N/A" : kpi.fcr_percent + "%"}`;
+        let avgRes = kpi.avg_resolution_minutes ?? kpi.avgResolutionMinutes ?? kpi.mttr_minutes;
+        if (avgRes !== undefined && avgRes !== null && !isNaN(avgRes)) {
+          avgRes = `${Math.floor(Number(avgRes))} min`;
+        } else {
+          avgRes = kpi.avg_resolution_time || "N/A";
+        }
 
-        const mttr = kpi.mttr_minutes;
-        document.getElementById("kpiAvgResolution").innerText =
-          mttr == null ? "N/A" : `${Math.round(mttr)} min`;
-        document.getElementById("kpiResolvedCount").innerText = `Resolved / Closed: ${na(kpi.resolved_tickets)}`;
+        const csat = kpi.avg_csat ?? kpi.csat_score ?? kpi.average_rating;
+        const surveyCount = kpi.total_feedbacks ?? kpi.feedback_count ?? 0;
 
-        document.getElementById("kpiCsatScore").innerText =
-          kpi.average_csat == null ? "N/A" : `${Number(kpi.average_csat).toFixed(1)} / 5`;
-        document.getElementById("kpiSurveyCount").innerText = `Total Surveys: ${kpi.total_feedback ?? 0}`;
+        document.getElementById("kpiTotalTickets").innerText = total;
+        document.getElementById("kpiOpenTickets").innerText = `Open / Active: ${open}`;
+        document.getElementById("kpiSlaCompliance").innerText = compliance;
+        document.getElementById("kpiBreachedCount").innerText = `SLA Breached: ${breached}`;
+        document.getElementById("kpiAvgResolution").innerText = avgRes;
+        document.getElementById("kpiResolvedCount").innerText = `Resolved / Closed: ${resolved}`;
+        document.getElementById("kpiCsatScore").innerText = csat ? `${Number(csat).toFixed(1)} / 5` : "N/A";
+        document.getElementById("kpiSurveyCount").innerText = `Total Surveys: ${surveyCount}`;
       } catch (err) {
         console.error("KPI fetch error:", err);
       }
@@ -470,15 +311,13 @@
           alertsBody.appendChild(row);
         });
       } catch (err) {
-        alertsBody.innerHTML = '<tr><td colspan="5" style="color: #dc2626;">Could not load live SLA alerts.</td></tr>';
+        alertsBody.innerHTML = `<tr><td colspan="5" style="color: #64748b;">${err.message}</td></tr>`;
       }
     }
 
     async function loadDashboardData() {
-      if (!getAuthToken()) {
-        window.location.href = "login.html";
-        return;
-      }
+      if (!requireAuth()) return;
+      hideDashError();
 
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       const displayName = user.name || user.full_name || user.email || "";
@@ -538,7 +377,7 @@
           document.getElementById("escalationBox").style.display = "none";
         }
       } catch (error) {
-        console.error("Dashboard load error:", error);
+        showDashError(error.message);
       }
     }
 
