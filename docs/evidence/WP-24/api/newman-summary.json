@@ -1,0 +1,674 @@
+{
+  "executed_at": "2026-12-08T20:51:17.142Z",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 44,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 80,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "failures": 0,
+  "executions": [
+    {
+      "folder_item": "Health",
+      "code": 200,
+      "ms": 18,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "DB up",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Login – Employee",
+      "code": 200,
+      "ms": 95,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Rol Employee",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Login – Technician",
+      "code": 200,
+      "ms": 74,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Rol Technician",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Login – Administrator",
+      "code": 200,
+      "ms": 72,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Rol Administrator",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Login – yanlış şifre (401)",
+      "code": 401,
+      "ms": 71,
+      "assertions": [
+        {
+          "a": "HTTP 401",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee Medium bilet açar",
+      "code": 201,
+      "ms": 17,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        },
+        {
+          "a": "resolution_due_at atanmış",
+          "ok": true
+        },
+        {
+          "a": "Medium politika 480 mesai dk",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee Low bilet açar",
+      "code": 201,
+      "ms": 6,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        },
+        {
+          "a": "Low politika 960 mesai dk",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee High bilet açar",
+      "code": 201,
+      "ms": 5,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        },
+        {
+          "a": "High politika 240 mesai dk",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee Critical bilet açar",
+      "code": 201,
+      "ms": 6,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        },
+        {
+          "a": "Critical politika 120 mesai dk",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee kendi biletlerini listeler",
+      "code": 200,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee bilet durumu güncelleyemez (403)",
+      "code": 403,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 403",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee KPI göremez (403)",
+      "code": 403,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 403",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician biletleri listeler",
+      "code": 200,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "En az 1 bilet",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician Medium bileti In Progress yapar",
+      "code": 200,
+      "ms": 6,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Teknisyene atandı",
+          "ok": true
+        },
+        {
+          "a": "first_response_at dolu",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin KPI raporu",
+      "code": 200,
+      "ms": 5,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin SLA uyarıları",
+      "code": 200,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "alerts dizi",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician Medium bileti Resolved yapar",
+      "code": 200,
+      "ms": 8,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "TC-12 Geçersiz puan 6 (400)",
+      "code": 400,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 400",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "TC-11 Geçerli puan 5 (201)",
+      "code": 201,
+      "ms": 6,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Aynı bilete ikinci geri bildirim (409)",
+      "code": 409,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 409",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin KPI – CSAT ve metrikler",
+      "code": 200,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        },
+        {
+          "a": "average_csat dolu",
+          "ok": true
+        },
+        {
+          "a": "total_feedback >= 1",
+          "ok": true
+        },
+        {
+          "a": "KPI alanları",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin CSAT sonuçları",
+      "code": 200,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "En az 1 kayıt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee kendi bilet detayını görür",
+      "code": 200,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Durum alanı var",
+          "ok": true
+        },
+        {
+          "a": "SLA durumu var",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee listesi yalnızca kendi biletleri",
+      "code": 200,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Tüm biletler bu kullanıcıya ait",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee değişiklik talebi açar",
+      "code": 201,
+      "ms": 7,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        },
+        {
+          "a": "Pending",
+          "ok": true
+        },
+        {
+          "a": "CHG numarası",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin talepleri listeler",
+      "code": 200,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yeni talep listede",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin talebi onaylar",
+      "code": 200,
+      "ms": 7,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Approved",
+          "ok": true
+        },
+        {
+          "a": "Bilet In Progress",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Tokensız bilet listesi (401)",
+      "code": 401,
+      "ms": 1,
+      "assertions": [
+        {
+          "a": "HTTP 401",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Bozuk token (401)",
+      "code": 401,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 401",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee talep durumunu değiştiremez (403)",
+      "code": 403,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 403",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Kapalı bilet güncellenemez (409) – önce kapat",
+      "code": 200,
+      "ms": 6,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Kapalı bilet güncellenemez (409)",
+      "code": 409,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 409",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician talebi Implemented yapar",
+      "code": 200,
+      "ms": 7,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Implemented",
+          "ok": true
+        },
+        {
+          "a": "Bağlı bilet Resolved",
+          "ok": true
+        },
+        {
+          "a": "completed_at dolu",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Implemented talep tekrar değişmez (409)",
+      "code": 409,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 409",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Employee ikinci talebi açar",
+      "code": 201,
+      "ms": 5,
+      "assertions": [
+        {
+          "a": "HTTP 201",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Onaysız talep Failed yapılamaz (409)",
+      "code": 409,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 409",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician onaylayamaz (403)",
+      "code": 403,
+      "ms": 3,
+      "assertions": [
+        {
+          "a": "HTTP 403",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Admin onaylar",
+      "code": 200,
+      "ms": 5,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Technician talebi Failed yapar",
+      "code": 200,
+      "ms": 4,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Failed",
+          "ok": true
+        },
+        {
+          "a": "Bağlı bilet Closed",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Bilet listesi",
+      "code": 200,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "KPI",
+      "code": 200,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "SLA uyarıları",
+      "code": 200,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "folder_item": "Değişiklik talepleri",
+      "code": 200,
+      "ms": 2,
+      "assertions": [
+        {
+          "a": "HTTP 200",
+          "ok": true
+        },
+        {
+          "a": "Yanıt süresi < 3000 ms (NFR-02)",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

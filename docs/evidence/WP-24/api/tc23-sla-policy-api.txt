@@ -1,0 +1,7 @@
+# TC-23 API seviyesi: SLA_Policies High 240->120 dk, sunucu yeniden başlatıldı (refreshPolicies açılışta çalışır)
+1) Değişiklik öncesi:
+{"ticket":"INC-1026","created_at":"2026-12-08T20:50:11.000Z","resolution_due_at":"2026-12-09T10:00:00.000Z","sla_totalMinutes":240}
+2) High = 120 dk sonrası:
+{"ticket":"INC-1027","created_at":"2026-12-08T20:50:15.000Z","resolution_due_at":"2026-12-09T08:00:00.000Z","sla_totalMinutes":120}
+3) Geri yükleme sonrası:
+{"ticket":"INC-1028","created_at":"2026-12-08T20:50:19.000Z","resolution_due_at":"2026-12-09T10:00:00.000Z","sla_totalMinutes":240}
