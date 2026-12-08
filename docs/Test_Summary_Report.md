@@ -49,7 +49,7 @@ This report summarises the final verification and validation (V&V) results of th
 | Runtime | Node.js v22.23.5 |
 | Database | MariaDB 10.11 (MySQL-compatible). `helpdesk_db` fresh from `schema.sql` + `seed.sql` for functional tests; `helpdesk_test_db` with `seed_perf.sql` (214 tickets) for performance |
 | API tools | Newman (Postman CLI), Node.js test scripts, `npm run test:smoke`, `npm run test:sla` |
-| Browsers | Google Chrome 158.0.8127.88 and Microsoft Edge 158.0.4370.61 (Playwright, 1366×768); Firefox – manual, pending |
+| Browsers | Google Chrome 158.0.8127.88 and Microsoft Edge 158.0.4370.61 (Playwright, 1366×768); Mozilla Firefox on Windows – manual run by the tester |
 
 ## 5. Summary of Results
 
@@ -70,7 +70,7 @@ This report summarises the final verification and validation (V&V) results of th
 | TC-17 | Change request submission and review | FAIL – UI (DEF-02, DEF-03); API PASS |
 | TC-18 | Prevention of unauthorized changes | PASS |
 | TC-19 | Application-level response time (NFR-02) | PASS |
-| TC-20 | Browser compatibility and usability checklist | FAIL – DEF-01..04; Firefox pending |
+| TC-20 | Browser compatibility and usability checklist | FAIL – DEF-01..04 (same in all three browsers) |
 | TC-21 | Technician "Uygulandı" button | FAIL – UI (DEF-01); API PASS |
 | TC-22 | Technician "Başarısız" button | FAIL – UI blocked by DEF-01; API PASS |
 | TC-23 | SLA policy change from SLA_Policies | PASS |
@@ -87,7 +87,7 @@ This report summarises the final verification and validation (V&V) results of th
 | SLA policy unit test (`npm run test:sla`) | 1 script | PASS | – |
 | Browser checklist – Chrome | 11 | 6 | 5 |
 | Browser checklist – Edge | 11 | 6 | 5 |
-| Browser checklist – Firefox | 11 | pending | pending |
+| Browser checklist – Firefox (manual) | 10 checked | 5 | 5 |
 
 ### 5.3 Performance (NFR-02)
 
@@ -97,9 +97,9 @@ With 214 tickets and 10 parallel clients, the slowest request of 1,800 measured 
 
 | Status | Count | Requirements |
 |---|---:|---|
-| PASS | 17 | FR-01, FR-02, FR-03, FR-05 – FR-12, NFR-02, NFR-03, NFR-04, NFR-05, NFR-07, NFR-08 |
+| PASS | 18 | FR-01, FR-02, FR-03, FR-05 – FR-12, NFR-02, NFR-03, NFR-04, NFR-05, NFR-06, NFR-07, NFR-08 |
 | FAIL | 1 | FR-04 (UI only) |
-| Partially Verified | 2 | NFR-01, NFR-06 |
+| Partially Verified | 1 | NFR-01 |
 | Not Covered | **0** | – (previously 6: FR-02, FR-04, NFR-01, NFR-05, NFR-06, NFR-07 were Not Covered; NFR-02, NFR-04 were Partially Verified) |
 
 ## 6. Open Defect List
@@ -121,7 +121,7 @@ No back-end defect was found.
 | Variance | Reason | Impact |
 |---|---|---|
 | MariaDB 10.11 used instead of MySQL 8 | MySQL 8 was not available on the test machine | Low – schema, seed and application ran without change; timings may differ slightly |
-| Firefox checklist not executed automatically | Firefox could not be installed in the test environment | NFR-06 stays Partially Verified until the manual Firefox run is done |
+| Firefox checklist executed manually, not automatically; B-11 (console) not checked; local database instead of fresh seed | Firefox could not be installed in the automated test environment | Low – results match Chrome and Edge; NFR-06 PASS |
 | TC-22 UI click not executed separately | Same handler and identifier as TC-21; blocked by DEF-01 | Re-test after DEF-01 is fixed |
 | Earlier documents mention TC-01 to TC-20; only TC-01 to TC-15 existed | Numbering continued from TC-16 for the new cases | None |
 
@@ -138,9 +138,9 @@ The system is **conditionally accepted**. The back-end functions meet their requ
 
 1. Fix DEF-01, DEF-02, DEF-03 and DEF-04 (small field-name changes in three frontend files).
 2. Re-run B-03, B-04, B-06, B-07, B-09 and TC-17, TC-21, TC-22 with `browser-check.js` and the Postman collection.
-3. Complete the Firefox column of the browser checklist.
+3. Re-check the fixed items once in Firefox.
 
-After these steps FR-04 and NFR-06 are expected to become PASS.
+After these steps FR-04 is expected to become PASS.
 
 ## 10. Approval
 

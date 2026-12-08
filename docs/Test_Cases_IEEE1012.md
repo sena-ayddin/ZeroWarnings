@@ -368,7 +368,7 @@ TC-01 to TC-15 statuses below were confirmed again in the final regression run o
 | TC-17 | Change request submission and review (WP-24) | FAIL (UI) |
 | TC-18 | Prevention of unauthorized changes (WP-24) | PASS |
 | TC-19 | Application-level response time (WP-24) | PASS |
-| TC-20 | Browser compatibility and usability checklist (WP-24) | FAIL (UI), Firefox pending |
+| TC-20 | Browser compatibility and usability checklist (WP-24) | FAIL (UI defects) |
 | TC-21 | Technician "Uygulandı" button (WP-24) | FAIL (UI) |
 | TC-22 | Technician "Başarısız" button (WP-24) | FAIL (UI) |
 | TC-23 | SLA policy change from SLA_Policies (WP-24) | PASS |
@@ -754,8 +754,8 @@ remains outstanding.
 **Related Requirement:** NFR-01, NFR-06  
 **Test Steps:** Run checklist items B-01 to B-11 (Section 8.11) in Chrome, Edge and Firefox at 1366×768.  
 **Expected Result:** All items pass in all three browsers.  
-**Actual Result:** Chrome 158 and Edge 158 gave identical results: 6 / 11 PASS. The 5 failures are application defects (DEF-01 to DEF-04), not browser differences. Firefox: to be executed manually (see Section 8.11).  
-**Status:** FAIL (defects DEF-01 to DEF-04; Firefox pending)
+**Actual Result:** Chrome 158 and Edge 158 gave identical results: 6 / 11 PASS. Firefox (manual) gave the same results for the checked items (5 / 10 PASS, B-11 not checked). The failures are application defects (DEF-01 to DEF-04), not browser differences; no browser-specific issue was found.  
+**Status:** FAIL (application defects DEF-01 to DEF-04; browser compatibility itself confirmed in Chrome, Edge and Firefox)
 
 ### TC-21 – Technician "Uygulandı" Button (Approved → Implemented)
 
@@ -803,22 +803,22 @@ remains outstanding.
 
 Automated with Playwright ([browser-check.js](evidence/WP-24/scripts/browser-check.js)) on a fresh seed database, viewport 1366×768. Screenshots: [Chrome](evidence/WP-24/browser/chrome/), [Edge](evidence/WP-24/browser/msedge/).
 
-| ID | Check | Chrome 158.0.8127.88 | Edge 158.0.4370.61 | Firefox (manual) |
+| ID | Check | Chrome 158.0.8127.88 | Edge 158.0.4370.61 | Firefox (Windows, manual) |
 |---|---|---|---|---|
-| B-01 | Login page opens; Employee logs in and is redirected to Home | PASS | PASS | ☐ |
-| B-02 | Create Incident form submits; ticket appears in My Tickets | PASS | PASS | ☐ |
-| B-03 | Create Change Request form submits | FAIL (DEF-02) | FAIL (DEF-02) | ☐ |
-| B-04 | Change request list shows title, impact and risk | FAIL (DEF-03) | FAIL (DEF-03) | ☐ |
-| B-05 | Technician sees *Uygulandı* and *Başarısız* only on Approved requests | PASS | PASS | ☐ |
-| B-06 | Clicking *Uygulandı* sets the selected request to Implemented | FAIL (DEF-01) | FAIL (DEF-01) | ☐ |
-| B-07 | Administrator clicking *Onayla* sets the selected request to Approved | FAIL (DEF-01) | FAIL (DEF-01) | ☐ |
-| B-08 | Administrator dashboard loads KPI cards and SLA table | PASS | PASS | ☐ |
-| B-09 | CSAT results page (Administrator) loads | FAIL (DEF-04) | FAIL (DEF-04) | ☐ |
-| B-10 | CSAT survey page opens with the form | PASS | PASS | ☐ |
-| B-11 | No uncaught JavaScript exception | PASS | PASS | ☐ |
-| | **Total** | **6 / 11** | **6 / 11** | **☐ / 11** |
+| B-01 | Login page opens; Employee logs in and is redirected to Home | PASS | PASS | PASS |
+| B-02 | Create Incident form submits; ticket appears in My Tickets | PASS | PASS | PASS |
+| B-03 | Create Change Request form submits | FAIL (DEF-02) | FAIL (DEF-02) | FAIL (DEF-02) |
+| B-04 | Change request list shows title, impact and risk | FAIL (DEF-03) | FAIL (DEF-03) | FAIL (DEF-03) |
+| B-05 | Technician sees *Uygulandı* and *Başarısız* only on Approved requests | PASS | PASS | PASS |
+| B-06 | Clicking *Uygulandı* sets the selected request to Implemented | FAIL (DEF-01) | FAIL (DEF-01) | FAIL (DEF-01) |
+| B-07 | Administrator clicking *Onayla* sets the selected request to Approved | FAIL (DEF-01) | FAIL (DEF-01) | FAIL (DEF-01)* |
+| B-08 | Administrator dashboard loads KPI cards and SLA table | PASS | PASS | PASS |
+| B-09 | CSAT results page (Administrator) loads | FAIL (DEF-04) | FAIL (DEF-04) | FAIL (DEF-04) |
+| B-10 | CSAT survey page opens with the form | PASS | PASS | PASS |
+| B-11 | No uncaught JavaScript exception | PASS | PASS | Not checked |
+| | **Total** | **6 / 11** | **6 / 11** | **5 / 10** (B-11 not checked) |
 
-**Firefox – to be filled in by the tester (Buse Baydilli):** Firefox was not available in the automated test environment. Run B-01 to B-11 manually in Firefox (backend on :3000, frontend served on :5500), write PASS / FAIL in the last column and save screenshots to `docs/evidence/WP-24/browser/firefox/`. Expected outcome: the same 5 failures as Chrome and Edge, because they come from the application code.
+**Firefox (manual run by Buse Baydilli, 8 December 2026):** Executed manually on Windows against the tester's local `helpdesk_db`; screenshots in [browser/firefox/](evidence/WP-24/browser/firefox/). Results match Chrome and Edge: the same items pass and the same application defects fail. \*B-07: the local database had no Pending change request, so the Administrator clicked *Uygulandı* on an Approved request instead of *Onayla*; the same handler and identifier defect (DEF-01) was observed. B-11 (browser console) was not checked in the manual run.
 
 **Usability observation (NFR-01):** For an Employee, the dashboard shows empty KPI cards ("-") and the message *"Bu işlem için yetkiniz yok"* in the SLA alerts table, because the page calls administrator/technician endpoints for every role (DEF-05, [screenshot](evidence/WP-24/browser/chrome/04-dashboard-after-incident.png)).
 
@@ -842,7 +842,7 @@ DEF-01 to DEF-04 were introduced by the frontend update of 8 December 2026 (comm
 | TC-17 | Change request submission and review | FR-04, NFR-04 | FAIL (UI – DEF-02, DEF-03) |
 | TC-18 | Prevention of unauthorized changes | NFR-07, NFR-03 | PASS |
 | TC-19 | Application-level response time | NFR-02 | PASS |
-| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | FAIL (DEF-01..04), Firefox pending |
+| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | FAIL (DEF-01..04) |
 | TC-21 | Technician "Uygulandı" button | FR-04, FR-11 | FAIL (UI – DEF-01) |
 | TC-22 | Technician "Başarısız" button | FR-04, FR-11 | FAIL (UI blocked by DEF-01) |
 | TC-23 | SLA policy change from SLA_Policies | FR-05, FR-06 | PASS |
@@ -857,4 +857,4 @@ The IEEE 1012 test activities for WP-08 have been completed and documented. TC-0
 
 Supplementary database verification was completed within the scope described in Section 6.2. Index usage, seed record counts, SLA data consistency, environment separation and backup exports were checked. SQL execution times were recorded, but full application-level performance and reliability verification remain outstanding. NFR-02 and NFR-04 were therefore recorded as Partially Verified at that stage; their final status is given below and in RTM_Updated.md. The original 15 test case results and 26 smoke test results remain unchanged.
 
-**Final status (WP-24, 8 December 2026):** TC-01 to TC-15 were re-executed on the latest code and all 15 passed again. Of the ten new test cases, six passed (TC-16, TC-18, TC-19, TC-23, TC-24, TC-25) and four failed only because of user interface defects (TC-17, TC-20, TC-21, TC-22); the related API behaviour passed in all four. In total 21 of 25 test cases passed. The open defects DEF-01 to DEF-05 and the remaining Firefox checks are tracked in [Test_Summary_Report.md](Test_Summary_Report.md).
+**Final status (WP-24, 8 December 2026):** TC-01 to TC-15 were re-executed on the latest code and all 15 passed again. Of the ten new test cases, six passed (TC-16, TC-18, TC-19, TC-23, TC-24, TC-25) and four failed only because of user interface defects (TC-17, TC-20, TC-21, TC-22); the related API behaviour passed in all four. In total 21 of 25 test cases passed. The open defects DEF-01 to DEF-05 are tracked in [Test_Summary_Report.md](Test_Summary_Report.md).

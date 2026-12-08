@@ -25,7 +25,7 @@ This folder contains the raw outputs, scripts and screenshots behind:
 | `api/smoke-test.txt` | `npm run test:smoke` – 57 / 57 PASS | Supplementary |
 | `api/test-sla-policies.txt` | `npm run test:sla` – PASS | TC-24 |
 | `browser/chrome/`, `browser/msedge/` | 12 screenshots each, `results.json`, `console-output.txt` | TC-20, TC-21, B-01–B-11 |
-| `browser/firefox/` | **To be added by Buse** (manual Firefox run) | TC-20, NFR-06 |
+| `browser/firefox/` | Manual Firefox run (Buse Baydilli), same file names | TC-20, NFR-06 |
 | `scripts/perf-test.js` | Performance measurement script (no dependencies) | |
 | `scripts/regression-db-checks.js` | Service and database checks (uses backend modules) | |
 | `scripts/browser-check.js` | Playwright browser checklist | |
@@ -76,7 +76,7 @@ On Windows set `CHROME_PATH` / `EDGE_PATH` to the browser executable, for exampl
 `$env:EDGE_PATH="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`.  
 For Firefox run `npx playwright install firefox` once.
 
-## Firefox – manual steps (to be completed)
+## Firefox – manual steps (completed 8 December 2026)
 
 1. Reset `helpdesk_db` (schema.sql + seed.sql + `npm run seed:passwords`) and start the backend.
 2. Serve the frontend on port 5500 (Live Server or `npx http-server frontend -p 5500`) and open it in Firefox.

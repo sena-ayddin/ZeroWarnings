@@ -38,24 +38,23 @@ The test execution results are recorded in this matrix. Completed, partially ver
 | FR-10 | The system provides KPI reports and service performance information. | TC-14, TC-19 | KPI API content and response time; dashboard KPI cards (B-08) | PASS |
 | FR-11 | Important user activities and ticket status changes are recorded in the audit log. | TC-10, TC-21, TC-22 | Audit_Logs check for ticket, feedback and change request actions | PASS |
 | FR-12 | Administrators can monitor ticket management and service performance. | TC-09 | Administrator access and monitoring check | PASS |
-| NFR-01 | The system provides a simple and understandable user interface. | TC-20 | Browser checklist B-01 to B-11 with screenshots | Partially Verified – usability defect DEF-05; Firefox checks pending |
+| NFR-01 | The system provides a simple and understandable user interface. | TC-20 | Browser checklist B-01 to B-11 with screenshots (Chrome, Edge, Firefox) | Partially Verified – usability defect DEF-05 |
 | NFR-02 | Normal operations should respond within 3 seconds under expected usage. | TC-19, TC-14 | Application-level measurement with seed_perf.sql (214 tickets): slowest request 53 ms with 10 parallel clients ([Performance_Test_Report.md](Performance_Test_Report.md)) | PASS |
 | NFR-03 | Access to system functions is restricted according to user roles. | TC-07, TC-08, TC-09, TC-18 | Role-based access control verification | PASS |
 | NFR-04 | Ticket and change request records should be accurate and reliable. | TC-17, TC-21, TC-22, TC-24, DB-TC-05 | Change request and linked ticket statuses updated together in one transaction; SLA data consistency (0 mismatches); policy fallback | PASS |
 | NFR-05 | The system should have a modular and maintainable structure. | TC-25 | Inspection of layered architecture and configuration | PASS |
-| NFR-06 | The system should be compatible with modern web browsers. | TC-20 | Same checklist in Chrome 158 and Edge 158 gave identical results (no browser-specific failure) | Partially Verified – Firefox checks pending |
+| NFR-06 | The system should be compatible with modern web browsers. | TC-20 | Same checklist in Chrome 158, Edge 158 (automated) and Firefox (manual) gave the same results; no browser-specific failure | PASS |
 | NFR-07 | Unauthorized changes to stored records should be prevented. | TC-18 | Missing/tampered token, wrong role, closed-record update attempts | PASS |
 | NFR-08 | Important activities should be recorded for monitoring and auditing. | TC-10 | Audit log verification | PASS |
 
-**Status count:** PASS 17 · FAIL 1 (FR-04, UI only) · Partially Verified 2 (NFR-01, NFR-06) · Not Covered 0. FR-09 is counted as PASS with an open UI defect noted.
+**Status count:** PASS 18 · FAIL 1 (FR-04, UI only) · Partially Verified 1 (NFR-01) · Not Covered 0. FR-09 is counted as PASS with an open UI defect noted.
 
 ### Remaining items and justification
 
 | Requirement | Why it is not a full PASS | What closes it |
 |---|---|---|
 | FR-04 | Back-end flow is correct, but in the browser a change request cannot be created (DEF-02) and the action buttons target the wrong record (DEF-01); list fields are empty (DEF-03). | Frontend fix by the frontend owner, then re-run TC-17, TC-21, TC-22 and B-03, B-04, B-06, B-07. |
-| NFR-01 | Employees see empty KPI cards and an authorization message on the dashboard (DEF-05). Firefox not yet checked. | Hide administrator widgets for Employees; complete the Firefox column. |
-| NFR-06 | Firefox was not available in the automated test environment. | Manual Firefox run of B-01 to B-11 (Test_Cases_IEEE1012.md, Section 8.11). If Firefox results match Chrome and Edge, NFR-06 becomes PASS. |
+| NFR-01 | Employees see empty KPI cards and an authorization message on the dashboard (DEF-05). | Hide administrator widgets for Employees. |
 
 ---
 
@@ -82,7 +81,7 @@ The test execution results are recorded in this matrix. Completed, partially ver
 | TC-17 | Change request submission and review | FR-04, NFR-04 | FAIL (UI – DEF-02, DEF-03); API PASS |
 | TC-18 | Prevention of unauthorized changes | NFR-03, NFR-07 | PASS |
 | TC-19 | Application-level response time | NFR-02, FR-10 | PASS |
-| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | FAIL (DEF-01..04); Firefox pending |
+| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | FAIL (DEF-01..04) |
 | TC-21 | Technician "Uygulandı" button | FR-04, FR-11, NFR-04 | FAIL (UI – DEF-01); API PASS |
 | TC-22 | Technician "Başarısız" button | FR-04, FR-11, NFR-04 | FAIL (UI blocked by DEF-01); API PASS |
 | TC-23 | SLA policy change from SLA_Policies | FR-05, FR-06 | PASS |
@@ -426,4 +425,4 @@ The supplementary backend smoke test was executed successfully, with 26 passed c
 
 Supplementary database verification was completed using MySQL Workbench. Five performance indexes were verified, SQL execution times were measured, and 210 synthetic performance records were validated with zero SLA priority or deadline mismatches. NFR-02 and NFR-04 are marked as Partially Verified based on the available database-level evidence. Additional application-level performance and reliability testing is required for full verification.
 
-**Final RTM conclusion (WP-24):** All 20 requirements are traced to executed test cases; the number of Not Covered requirements was reduced from 6 to 0. NFR-02 moved from Partially Verified to PASS based on application-level performance measurement, and NFR-04 moved to PASS based on the change request / ticket consistency checks. FR-04 remains FAIL only in the user interface (open defects DEF-01 to DEF-03). NFR-01 and NFR-06 remain Partially Verified until DEF-05 is addressed and the Firefox checklist is completed.
+**Final RTM conclusion (WP-24):** All 20 requirements are traced to executed test cases; the number of Not Covered requirements was reduced from 6 to 0. NFR-02 moved from Partially Verified to PASS based on application-level performance measurement, and NFR-04 moved to PASS based on the change request / ticket consistency checks. FR-04 remains FAIL only in the user interface (open defects DEF-01 to DEF-03). NFR-06 is PASS after the Firefox run showed the same results as Chrome and Edge. NFR-01 remains Partially Verified until DEF-05 is addressed.
