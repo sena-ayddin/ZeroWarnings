@@ -69,9 +69,9 @@ The application entry point calls `refreshPolicies(pool)` after the database con
 
 | Status | Current service condition |
 |---|---|
-| `ON_TRACK` | Below warning threshold and below the resolution target |
-| `WARNING` | Warning threshold reached, but resolution target not yet reached |
-| `ESCALATED` | Elapsed business minutes reach or exceed the resolution target |
+| `ON_TRACK` | Below the configured warning threshold |
+| `WARNING` | Warning threshold reached, but configured escalation threshold not yet reached |
+| `ESCALATED` | The raw elapsed-business-time percentage reaches or exceeds the configured escalation threshold for the ticket priority (100% by default) |
 
 The returned object includes `slaDeadline`, `totalMinutes`, `elapsedMinutes`, `remainingMinutes`, `percentageElapsed`, `slaStatus`, `warning`, and `escalated`.
 
@@ -119,7 +119,7 @@ The current repository uses the database policy values in more than one way, and
 2. `app.js` calls `slaService.refreshPolicies(pool)` after the database connection check and every five minutes afterward. This updates the in-memory `SLA_POLICIES` resolution targets and the warning/escalation thresholds used by `calculateSlaDeadline()` and `getSlaStatus()`.
 3. `slaWorker.js` reads `resolution_time_minutes` and threshold percentages from the policy row linked to each ticket through `Tickets.sla_policy_id`. It skips a ticket if its linked policy has no valid positive resolution duration. Missing/zero warning and escalation thresholds fall back to 75% and 100% respectively. Level 3 is the configured escalation threshold plus 50 percentage points.
 
-**Policy-update consideration:** the service status/deadline calculation uses the latest refreshed policy for a priority, while the worker uses the policy row linked to each existing ticket. If a policy is edited after tickets have been created, those two paths can use different policy versions for existing tickets. This must be checked with Sena/Elif and tested before claiming complete alignment. Do not state that every existing ticket is guaranteed to use an identical policy snapshot in both paths.
+**Policy-update consideration:** the service status/deadline calculation uses the latest refreshed policy for a priority, while the worker uses the policy row linked to each existing ticket. If a policy is edited after tickets have been created, those two paths can use different policy versions for existing tickets. This must be checked by the project team and tested before claiming complete alignment. Do not state that every existing ticket is guaranteed to use an identical policy snapshot in both paths.
 
 ## 11. Code references
 
