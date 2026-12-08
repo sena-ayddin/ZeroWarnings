@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Requests (FR-04) | IT Service Desk</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .btn-new {
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-new:hover {
+      background: #1d4ed8;
+    }
+
+    .decision-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-approve {
+      padding: 6px 12px;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-approve:hover { background: #15803d; }
+
+    .btn-reject {
+      padding: 6px 12px;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reject:hover { background: #b91c1c; }
+
+    .btn-implement {
+      padding: 6px 12px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-implement:hover { background: #1d4ed8; }
+
+    .btn-failed {
+      padding: 6px 12px;
+      background: #9d174d;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-failed:hover { background: #831843; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        IT Service Desk
+      </div>
+      <nav>
+        <a href="index.html" class="nav-item">🏠 Home</a>
+        <a href="create-ticket.html" class="nav-item">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item active">🔄 Change Requests</a>
+        <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
+        <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
+        <a href="feedback.html" class="nav-item">⭐ Feedback / Survey</a>
+        <a href="login.html" class="nav-item">🔑 Sign In</a>
+      </nav>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-header">
+        <span class="header-label">Change Management & Implementation (FR-04, ISO 9001 Clause 8.5.6)</span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span id="userDisplay" style="font-size: 13px; font-weight: 600; color: #334155;"></span>
+          <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="header-row">
+          <div>
+            <h1 class="page-title">Change Requests</h1>
+            <p class="page-subtitle">Approval board (Administrator) and change implementation tracking (Technician & Administrator).</p>
+          </div>
+          <a href="create-ticket.html" class="btn-new">+ New Change Request</a>
+        </div>
+
+        <div id="crErrorBanner" class="alert-banner-error"></div>
+
+        <div class="full-card">
+          <table class="table-base">
+            <thead>
+              <tr>
+                <th>ID / Code</th>
+                <th>Title & Justification</th>
+                <th>Impact</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th id="actionColumnHeader">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crTableBody">
+              <tr>
+                <td colspan="6" style="color: #64748b;">Loading change requests...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    function isAdministrator(user) {
+      const role = (user.role || "").toLowerCase();
+      return role.includes("admin");
+    }
+
+    function isTechnicianOrAdmin(user) {
+      const role = (user.role || "").toLowerCase();
+      return role.includes("tech") || role.includes("admin") || role.includes("teknisyen");
+    }
+
+    function getStatusBadge(status) {
+      const s = (status || "Pending").toLowerCase();
+      if (s.includes("impl")) return `<span class="status-pill status-implemented">${status}</span>`;
+      if (s.includes("fail")) return `<span class="status-pill status-failed">${status}</span>`;
+      if (s.includes("approv")) return `<span class="status-pill status-approved">${status}</span>`;
+      if (s.includes("reject")) return `<span class="status-pill status-rejected">${status}</span>`;
+      return `<span class="status-pill status-pending">${status || "Pending"}</span>`;
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById("crErrorBanner");
+      banner.innerText = msg;
+      banner.style.display = "block";
+    }
+
+    function hideError() {
+      const banner = document.getElementById("crErrorBanner");
+      banner.style.display = "none";
+      banner.innerText = "";
+    }
+
+    async function handleStatusUpdate(id, newStatus) {
+      hideError();
+      try {
+        await updateChangeRequestStatusAPI(id, newStatus);
+        await loadChangeRequests();
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    async function loadChangeRequests() {
+      if (!requireAuth()) return;
+      hideError();
+
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const displayName = user.name || user.full_name || user.email || "";
+      document.getElementById("userDisplay").innerText = user.role ? `${displayName} (${user.role})` : displayName;
+
+      const isAdmin = isAdministrator(user);
+      const canImplement = isTechnicianOrAdmin(user);
+      const showActionCol = isAdmin || canImplement;
+
+      document.getElementById("actionColumnHeader").style.display = showActionCol ? "" : "none";
+
+      const tbody = document.getElementById("crTableBody");
+      try {
+        const list = await getChangeRequestsAPI();
+        tbody.innerHTML = "";
+
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${showActionCol ? 6 : 5}" style="color: #64748b;">No change requests submitted yet.</td></tr>`;
+          return;
+        }
+
+        list.forEach(item => {
+          const itemId = item.cr_id ?? item.id ?? item.ticket_id;
+          const code = item.cr_number || item.ticket_number || `#${itemId}`;
+          const status = item.status || "Pending";
+          const sLower = status.toLowerCase();
+
+          let actionCell = "";
+          if (showActionCol) {
+            if (sLower.includes("pend") && isAdmin) {
+              actionCell = `
+                <td>
+                  <div class="decision-btns">
+                    <button type="button" class="btn-approve" onclick="handleStatusUpdate('${itemId}', 'Approved')">Onayla</button>
+                    <button type="button" class="btn-reject" onclick="handleStatusUpdate('${itemId}', 'Rejected')">Reddet</button>
+                  </div>
+                </td>`;
+            } else if (sLower.includes("approv") && canImplement) {
+              actionCell = `
+                <td>
+                  <div class="decision-btns">
+                    <button type="button" class="btn-implement" onclick="handleStatusUpdate('${itemId}', 'Implemented')">Uygulandı</button>
+                    <button type="button" class="btn-failed" onclick="handleStatusUpdate('${itemId}', 'Failed')">Başarısız</button>
+                  </div>
+                </td>`;
+            } else if (sLower.includes("pend") && !isAdmin) {
+              actionCell = `<td style="font-size: 12px; color: #64748b;">Admin Onayı Bekleniyor</td>`;
+            } else {
+              actionCell = `<td style="font-size: 12px; color: #64748b;">Tamamlandı</td>`;
+            }
+          }
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${code}</strong></td>
+            <td>
+              <strong>${item.title || "-"}</strong>
+              <div style="font-size: 12px; color: #64748b; margin-top: 4px;">${item.justification || item.description || ""}</div>
+            </td>
+            <td>${item.impact || "-"}</td>
+            <td>${item.risk || "-"}</td>
+            <td>${getStatusBadge(status)}</td>
+            ${actionCell}
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        showError(error.message);
+        tbody.innerHTML = `<tr><td colspan="${showActionCol ? 6 : 5}" style="color: #64748b;">Kayıtlar yüklenemedi.</td></tr>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadChangeRequests);
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 ### 1. Introduction
 
-This document describes the proposed database structure of the SDS-07 project: ISO 9001 Compliant IT Service Desk and Process Tracking System.
+This document describes the database structure of the SDS-07 project: ISO 9001 Compliant IT Service Desk and Process Tracking System.
 
 The database is designed according to the functional and non-functional requirements defined in the Software Requirements Specification (SRS).
 
@@ -23,7 +23,7 @@ The database design supports the following objectives:
 
 ### 2. Database Overview
 
-The proposed database consists of six main tables:
+The database consists of six main tables:
 
 1. **Users:** Stores employee, technician, and administrator information.
 2. **Tickets:** Stores IT support tickets and incident information.
@@ -85,7 +85,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | escalated_at      | DATETIME     | NULL                        | Date and time of SLA escalation                              |
 
 
-**Related Requirements:** FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-10, FR-11, FR-12, NFR-04, NFR-08.
+**Related Requirements:** FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-10, FR-11, FR-12, NFR-04.
 
 #### 3.3 SLA_Policies
 
@@ -120,7 +120,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | new_value        | TEXT         | NULL                        | New value after the change                                         |
 | action_timestamp | DATETIME     | NOT NULL                    | Date and time of the action                                        |
 
-**Related Requirements:** FR-11, FR-12, NFR-07, NFR-08.
+**Related Requirements:** FR-11, FR-12, NFR-08.
 
 #### 3.5 Change_Requests
 
@@ -143,7 +143,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | completed_at | DATETIME     | NULL                        | Actual completion date                                    |
 | created_at   | DATETIME     | NOT NULL                    | Request creation date                                     |
 
-**Related Requirements:** FR-04, FR-11, FR-12, NFR-04, NFR-08.
+**Related Requirements:** FR-04, FR-11, FR-12, NFR-04.
 
 #### 3.6 Customer_Feedback
 
@@ -154,7 +154,7 @@ These tables are connected through primary key (PK) and foreign key (FK) relatio
 | feedback_id         | INT       | PRIMARY KEY, AUTO_INCREMENT   | Unique feedback ID                  |
 | ticket_id           | INT       | FOREIGN KEY, UNIQUE, NOT NULL | Related support ticket              |
 | user_id             | INT       | FOREIGN KEY, NOT NULL         | Employee who submitted the feedback |
-| satisfaction_rating | INT       | NOT NULL                      | Customer satisfaction score (1–5)   |
+| satisfaction_rating | INT       | NOT NULL, CHECK (satisfaction_rating BETWEEN 1 AND 5)         | Customer satisfaction score (1–5)   |
 | comments            | TEXT      | NULL                          | Additional customer comments        |
 | submitted_at        | DATETIME  | NOT NULL                      | Feedback submission date            |
 
@@ -175,7 +175,7 @@ The following relationships define how the database tables are connected.
 | Tickets – Change_Requests                           | One-to-Many | One support ticket can be associated with multiple change requests. |
 | Users – Change_Requests (requested_by)              | One-to-Many | One user can submit multiple change requests.                       |
 | Users – Change_Requests (reviewed_by / approved_by) | One-to-Many | One administrator can review and approve multiple change requests.  |
-| Tickets – Customer_Feedback                         | One-to-One  | Each ticket can have one customer feedback record.                  |
+| Tickets – Customer_Feedback                         | One-to-Zero-or-One | Each ticket can have at most one customer feedback record.   |
 | Users – Customer_Feedback                           | One-to-Many | One employee can submit feedback for multiple tickets.              |
 
 **Note:** The `entity_id` field in Audit_Logs is used to identify different types of affected records through `entity_type`. Since it can refer to different tables, it is not defined as a direct foreign key.
@@ -243,29 +243,144 @@ The following table demonstrates how the database structure supports the functio
 
 ---
 
-### 8. Conclusion
+### 8. Database Indexes and Performance Optimization
 
-This database design provides the proposed data structure for the SDS-07 IT Service Desk and Process Tracking System.
+The database includes indexes to support frequently used queries, filtering operations, and KPI calculations.
 
-It is aligned with the functional and non-functional requirements defined in the SRS document.
+#### 8.1 Existing Indexes
 
-The database supports incident management, change management, SLA monitoring, customer satisfaction evaluation, audit traceability, and KPI reporting.
+| Table | Index Name | Indexed Columns |
+|---|---|---|
+| Tickets | idx_status | status |
+| Tickets | idx_priority | priority |
+| Audit_Logs | idx_timestamp | action_timestamp |
 
-It also supports ISO 9001:2015 quality management objectives, particularly customer satisfaction, operational control, documented information, performance evaluation, and continuous improvement.
+#### 8.2 Sprint 4 Performance Indexes
 
-**Note:** This database design supports processes related to ISO 9001:2015. However, the database structure alone does not establish full ISO 9001 compliance or certification.
+| Table | Index Name | Indexed Columns | Purpose |
+|---|---|---|---|
+| Tickets | idx_tickets_user_id | user_id | Retrieve tickets created by a specific user. |
+| Tickets | idx_tickets_assigned_to | assigned_to | Retrieve tickets assigned to a technician. |
+| Tickets | idx_tickets_created_at | created_at | Support date filtering and chronological listing. |
+| Audit_Logs | idx_audit_logs_entity | entity_type, entity_id | Retrieve audit records for a specific entity. |
+| Customer_Feedback | idx_feedback_submitted_rating | submitted_at, satisfaction_rating | Support date-based CSAT calculations. |
 
+These indexes are defined in the current schema.sql file.
 
+For existing databases created with the older schema, migrations_sprint4.sql can be used to add missing performance indexes.
 
-| SRS bölümü      | Veritabanı karşılığı                                      |
-| --------------- | --------------------------------------------------------- |
-| FR-01 – FR-03   | Users, Tickets                                            |
-| FR-04           | Change_Requests                                           |
-| FR-05 – FR-07   | SLA_Policies, Tickets                                     |
-| FR-08 – FR-09   | Customer_Feedback                                         |
-| FR-10           | Tickets, SLA_Policies, Customer_Feedback, Change_Requests |
-| FR-11           | Audit_Logs                                                |
-| FR-12           | İlgili tüm tablolar                                       |
-| NFR-03          | Users (role, password_hash)                               |
-| NFR-07 – NFR-08 | Audit_Logs ve ilişkisel bütünlük                          |
+Index usage has been verified using EXPLAIN in MySQL Workbench.
 
+**Related Requirement:** NFR-02.
+
+Detailed test results are available in DB_Performance_Notes.md.
+
+---
+
+### 9. Referential Integrity and Delete Rules
+
+Foreign key constraints maintain relationships between database tables.
+
+The current database schema uses the following delete rules:
+
+| Child Table | Foreign Key | Referenced Table | Delete Rule |
+|---|---|---|---|
+| Tickets | user_id | Users | CASCADE |
+| Tickets | assigned_to | Users | SET NULL |
+| Tickets | sla_policy_id | SLA_Policies | SET NULL |
+| Change_Requests | ticket_id | Tickets | CASCADE |
+| Change_Requests | requested_by | Users | CASCADE |
+| Change_Requests | reviewed_by | Users | SET NULL |
+| Change_Requests | approved_by | Users | SET NULL |
+| Audit_Logs | user_id | Users | SET NULL |
+| Customer_Feedback | ticket_id | Tickets | CASCADE |
+| Customer_Feedback | user_id | Users | CASCADE |
+
+- CASCADE automatically deletes related child records when the referenced parent record is deleted.
+- SET NULL preserves the child record and sets the foreign key value to NULL.
+
+Physical deletion of users and tickets must be handled carefully because related historical records may also be deleted.
+
+The is_active field in Users supports account deactivation without physically deleting user records.
+
+Record retention and deletion policies should be reviewed according to the project's auditability and documented information requirements.
+
+---
+
+### 10. Data Integrity and Application Validation
+
+The database supports data integrity through:
+
+- Primary key constraints.
+- Foreign key constraints.
+- UNIQUE constraints on user emails and ticket numbers.
+- UNIQUE constraint on Customer_Feedback.ticket_id.
+- NOT NULL constraints on mandatory fields.
+- CHECK constraint requiring satisfaction ratings between 1 and 5.
+
+Additional business rules must be enforced by the application, including:
+
+- Role-based authorization.
+- Valid ticket status transitions.
+- Ticket assignment permissions.
+- SLA policy selection according to ticket priority.
+- Feedback submission eligibility.
+- Change request approval permissions.
+
+The database structure alone does not enforce all application-level business rules.
+
+---
+
+### 11. Database Environment Separation
+
+Two separate databases are used during development and testing.
+
+| Database | Purpose |
+|---|---|
+| helpdesk_db | Main development and demonstration environment. |
+| helpdesk_test_db | SQL performance and data consistency testing. |
+
+Both databases use the same table structure.
+
+The performance test database contains:
+
+- 3 sample users.
+- 4 SLA policies.
+- 4 initial tickets.
+- 3 initial change requests.
+- 210 synthetic performance tickets.
+- 214 total tickets after performance data insertion.
+
+Synthetic performance tickets are generated using seed_perf.sql.
+
+Response and resolution deadlines for synthetic records are calculated using the corresponding SLA policy values in calendar minutes.
+
+SLA consistency testing returned zero mismatched performance records.
+
+Performance records are kept separate from the main database to prevent incorrect dashboard and KPI results.
+
+---
+
+### 12. Non-Functional Requirement Support
+
+| Requirement | Supporting Database Design |
+|---|---|
+| NFR-02 | Query indexes, performance testing, and optimized data retrieval. |
+| NFR-03 | Password hash storage and user role information. |
+| NFR-04 | Ticket and change request constraints and data consistency checks. |
+| NFR-07 | User roles support application authorization; database permissions and application checks are required to prevent unauthorized changes. |
+| NFR-08 | Audit_Logs records important activities, actors, timestamps and changes for monitoring and auditing. |
+
+Database-level performance measurements support NFR-02 evaluation but do not independently verify the complete application response time requirement.
+
+NFR-01, NFR-05 and NFR-06 are primarily application-level requirements and are not independently verified by the database design.
+
+---
+
+### 13. Conclusion
+
+The database design supports incident management, change management, SLA monitoring, customer satisfaction evaluation, audit traceability and KPI reporting for SDS-07.
+
+The six-table schema, integrity constraints and performance indexes support the functional and non-functional requirements described in the SRS. Database-level checks provide supporting evidence for NFR-02 and NFR-04; full application-level verification remains necessary.
+
+The design supports ISO 9001:2015 quality management objectives, including customer satisfaction, operational control, documented information, performance evaluation and continuous improvement. The database structure alone does not establish full ISO 9001 compliance or certification.

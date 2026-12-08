@@ -2,128 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Satisfaction Survey (CSAT) | IT Service Desk</title>
+  <link rel="stylesheet" href="css/style.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: #f3f6fb;
-      color: #1e293b;
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .app-container {
-      display: flex;
-      width: 100%;
-    }
-
-    .sidebar {
-      width: 250px;
-      background-color: #0f2147;
-      color: #94a3b8;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      padding: 24px 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 32px;
-      padding-left: 8px;
-    }
-
-    .brand svg {
-      width: 24px;
-      height: 24px;
-      fill: none;
-      stroke: #3b82f6;
-      stroke-width: 2;
-    }
-
-    .sidebar nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .nav-item.active {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
-
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .top-header {
-      height: 64px;
-      background-color: #f3f6fb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-    }
-
-    .logout-btn {
-      padding: 6px 12px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      cursor: pointer;
-    }
-
-    .content {
-      padding: 8px 40px 40px 40px;
-      max-width: 820px;
-    }
-
-    .page-title {
-      font-size: 26px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .page-subtitle {
-      font-size: 14px;
-      color: #64748b;
-      margin-bottom: 24px;
-    }
-
     .survey-card {
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      padding: 32px;
+      max-width: 820px;
     }
 
     .field-group {
@@ -159,6 +43,7 @@
       display: flex;
       gap: 12px;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
 
     .star-btn {
@@ -218,9 +103,9 @@
       <nav>
         <a href="index.html" class="nav-item">🏠 Home</a>
         <a href="create-ticket.html" class="nav-item">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item">🔄 Change Requests</a>
         <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
         <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
-        <a href="dashboard.html" class="nav-item">⏱️ KPI Reports</a>
         <a href="feedback.html" class="nav-item active">⭐ Feedback / Survey</a>
         <a href="login.html" class="nav-item">🔑 Sign In</a>
       </nav>
@@ -228,13 +113,18 @@
 
     <div class="main-wrapper">
       <header class="top-header">
-        <span style="font-size: 14px; font-weight: 500; color: #475569;">Customer Satisfaction Portal (ISO 9001 Clause 9.1.2)</span>
-        <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        <span class="header-label">Customer Satisfaction Portal (ISO 9001 Clause 9.1.2)</span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span id="userDisplay" style="font-size: 13px; font-weight: 600; color: #334155;"></span>
+          <button type="button" class="logout-btn" onclick="logoutAPI()">Logout</button>
+        </div>
       </header>
 
       <main class="content">
         <h1 class="page-title">Service Satisfaction Survey (CSAT)</h1>
         <p class="page-subtitle">Please rate the support quality for your resolved IT ticket.</p>
+
+        <div id="csatErrorBanner" class="alert-banner-error" style="max-width: 820px;"></div>
 
         <div class="survey-card">
           <div class="iso-note">
@@ -284,6 +174,18 @@
       5: "5 / 5 - Very Satisfied"
     };
 
+    function showCsatError(msg) {
+      const el = document.getElementById("csatErrorBanner");
+      el.innerText = msg;
+      el.style.display = "block";
+    }
+
+    function hideCsatError() {
+      const el = document.getElementById("csatErrorBanner");
+      el.style.display = "none";
+      el.innerText = "";
+    }
+
     function setRating(score) {
       selectedScore = score;
       const buttons = document.querySelectorAll(".star-btn");
@@ -294,9 +196,11 @@
     }
 
     async function loadEligibleTickets() {
-      if (!getAuthToken()) {
-        window.location.href = "login.html";
-        return;
+      if (!requireAuth()) return;
+
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      if (user.name || user.full_name) {
+        document.getElementById("userDisplay").innerText = user.name || user.full_name;
       }
 
       const selectEl = document.getElementById("resolvedTicketSelect");
@@ -312,24 +216,26 @@
 
         eligible.forEach(ticket => {
           const opt = document.createElement("option");
-          opt.value = ticket.id;
+          opt.value = ticket.ticket_number;
           opt.text = `${ticket.ticket_number} - ${ticket.title} (${ticket.status})`;
           selectEl.appendChild(opt);
         });
       } catch (error) {
         selectEl.innerHTML = '<option value="">Failed to load tickets from server</option>';
+        showCsatError(error.message);
       }
     }
 
     async function sendCSAT() {
-      const ticketId = document.getElementById("resolvedTicketSelect").value;
-      if (!ticketId) {
-        alert("Please select a valid Resolved or Closed ticket.");
+      hideCsatError();
+      const ticketNumber = document.getElementById("resolvedTicketSelect").value;
+      if (!ticketNumber) {
+        showCsatError("Lütfen anket doldurmak için Resolved veya Closed durumunda bir bilet seçin.");
         return;
       }
 
       if (selectedScore === 0) {
-        alert("Please select a star rating between 1 and 5 before submitting.");
+        showCsatError("Lütfen göndermeden önce 1 ile 5 arasında yıldız puanı seçin.");
         return;
       }
 
@@ -339,11 +245,10 @@
       };
 
       try {
-        await submitFeedbackAPI(ticketId, payload);
-        alert("Your feedback has been recorded successfully. Thank you!");
+        await submitFeedbackAPI(ticketNumber, payload);
         window.location.href = "dashboard.html";
       } catch (error) {
-        alert(error.message);
+        showCsatError(error.message);
       }
     }
 

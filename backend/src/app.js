@@ -3,7 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
-const { testConnection } = require('./config/db');
+const { pool, testConnection } = require('./config/db');
+const slaService = require('./services/slaService');
 const authRoutes = require('./routes/authRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
 const kpiRoutes = require('./routes/kpiRoutes');
@@ -50,7 +51,11 @@ const PORT = process.env.PORT || 3000;
 if (require.main === module) {
   testConnection()
     .then((db) => console.log(`MySQL bağlantısı hazır: ${db}`))
+    .then(() => slaService.refreshPolicies(pool)) // SLA süreleri/eşikleri SLA_Policies tablosundan (FR-01)
+    .then((r) => r && console.log(`[SLA] Politikalar veritabanından yüklendi: ${r.loaded} öncelik, ${r.fallback} varsayılan`))
     .catch((err) => console.error(`[HATA] MySQL'e bağlanılamadı (${err.code || err.message}). .env ayarlarını ve docs/DB_Setup_Guide.md adımlarını kontrol edin.`));
+  // Politika değişiklikleri sunucuyu yeniden başlatmadan 5 dakika içinde geçerli olur
+  setInterval(() => slaService.refreshPolicies(pool), 5 * 60 * 1000).unref();
   app.listen(PORT, () => console.log(`IT Service Desk API http://localhost:${PORT} adresinde çalışıyor`));
 }
 

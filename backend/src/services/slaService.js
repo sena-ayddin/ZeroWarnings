@@ -1,4 +1,3 @@
-
 /**
  * SDS-07 - SLA Calculation Service
  * ISO 9001:2015
@@ -29,6 +28,64 @@ const BUSINESS_HOURS = {
 };
 
 const ISTANBUL_OFFSET_MINUTES = 180;
+
+// 2b. POLICIES FROM DATABASE (SLA_Policies, FR-01)
+// SLA_POLICIES yukarıdaki sabit değerlerle başlar (yedek değerler). refreshPolicies() çağrılınca
+// aktif SLA_Policies kayıtlarındaki çözüm süresi ve uyarı/eskalasyon eşikleri bellekteki tabloya yazılır.
+// Okuma başarısız olursa mevcut değerler korunur; böylece veritabanı sorunu SLA hesabını bozmaz.
+
+const DEFAULT_POLICIES = { ...SLA_POLICIES };
+const POLICY_THRESHOLDS = {}; // priority -> { warning, escalation } (yüzde)
+
+function getThresholds(priority) {
+    const t = POLICY_THRESHOLDS[priority] || {};
+    return {
+        warning: t.warning ?? WARNING_THRESHOLD,
+        escalation: t.escalation ?? ESCALATION_THRESHOLD
+    };
+}
+
+async function refreshPolicies(db) {
+    try {
+        const [rows] = await db.query(
+            `SELECT priority, resolution_time_minutes,
+                    warning_threshold_percent, escalation_threshold_percent
+               FROM SLA_Policies
+              WHERE is_active = TRUE
+              ORDER BY sla_policy_id`
+        );
+
+        const seen = new Set();
+        for (const row of rows) {
+            const priority = row.priority;
+            const minutes = Number(row.resolution_time_minutes);
+            if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICIES, priority)) continue;
+            if (seen.has(priority)) continue; // aynı öncelikte ilk aktif kayıt geçerli (ticketModel.getSlaPolicy ile aynı)
+            if (!Number.isFinite(minutes) || minutes <= 0) continue;
+            seen.add(priority);
+
+            const warning = Number(row.warning_threshold_percent);
+            const escalation = Number(row.escalation_threshold_percent);
+            SLA_POLICIES[priority] = minutes;
+            POLICY_THRESHOLDS[priority] = {
+                warning: Number.isFinite(warning) && warning > 0 ? warning : WARNING_THRESHOLD,
+                escalation: Number.isFinite(escalation) && escalation > 0 ? escalation : ESCALATION_THRESHOLD
+            };
+        }
+
+        // Veritabanında aktif kaydı kalmayan öncelikler varsayılana döner
+        for (const priority of Object.keys(DEFAULT_POLICIES)) {
+            if (!seen.has(priority)) {
+                SLA_POLICIES[priority] = DEFAULT_POLICIES[priority];
+                delete POLICY_THRESHOLDS[priority];
+            }
+        }
+        return { loaded: seen.size, fallback: Object.keys(DEFAULT_POLICIES).length - seen.size };
+    } catch (err) {
+        console.warn('[SLA] SLA_Policies okunamadı, mevcut değerler kullanılıyor:', err.message);
+        return null;
+    }
+}
 
 // 3. DATE VALIDATION
 
@@ -288,16 +345,20 @@ function getSlaStatus(ticket, now = new Date()) {
         totalMinutes - elapsedMinutes
     );
 
+    const rawPercentage = (elapsedMinutes / totalMinutes) * 100;
+
     const percentageElapsed = Math.min(
         100,
-        (elapsedMinutes / totalMinutes) * 100
+        rawPercentage
     );
 
+    const thresholds = getThresholds(ticket.priority);
+
     const escalated =
-        elapsedMinutes >= totalMinutes;
+        rawPercentage >= thresholds.escalation;
 
     const warning =
-        percentageElapsed >= WARNING_THRESHOLD;
+        rawPercentage >= thresholds.warning;
 
     let slaStatus = "ON_TRACK";
 
@@ -335,6 +396,8 @@ module.exports = {
     BUSINESS_HOURS,
     WARNING_THRESHOLD,
     ESCALATION_THRESHOLD,
+    refreshPolicies,
+    getThresholds,
     isWorkingDay,
     calculateBusinessMinutes,
     addBusinessMinutes,

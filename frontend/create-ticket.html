@@ -2,97 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create a Support Ticket | IT Service Desk</title>
+  <link rel="stylesheet" href="css/style.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: #f3f6fb;
-      color: #1e293b;
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .app-container {
-      display: flex;
-      width: 100%;
-    }
-
-    .sidebar {
-      width: 250px;
-      background-color: #0f2147;
-      color: #94a3b8;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      padding: 24px 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 32px;
-      padding-left: 8px;
-    }
-
-    .brand svg {
-      width: 24px;
-      height: 24px;
-      fill: none;
-      stroke: #3b82f6;
-      stroke-width: 2;
-    }
-
-    .sidebar nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .nav-item.active {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
-
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .top-header {
-      height: 64px;
-      background-color: #f3f6fb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-    }
-
     .search-box {
       position: relative;
-      width: 520px;
+      width: 480px;
+      max-width: 100%;
     }
 
     .search-box input {
@@ -121,46 +38,11 @@
       gap: 14px;
     }
 
-    .logout-btn {
-      padding: 6px 12px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      cursor: pointer;
-    }
-
-    .content {
-      padding: 8px 40px 40px 40px;
-    }
-
-    .page-title {
-      font-size: 26px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .page-subtitle {
-      font-size: 14px;
-      color: #64748b;
-      margin-bottom: 24px;
-    }
-
     .content-grid {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
       gap: 28px;
       align-items: start;
-    }
-
-    .form-card {
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      padding: 28px;
     }
 
     .field-group {
@@ -175,9 +57,7 @@
       color: #1e293b;
     }
 
-    .req {
-      color: #ef4444;
-    }
+    .req { color: #ef4444; }
 
     .type-selection {
       display: grid;
@@ -235,14 +115,28 @@
       color: #1e293b;
     }
 
-    .select-input:focus, .text-input:focus, .text-area:focus {
-      border-color: #2563eb;
-    }
+    .select-input:focus, .text-input:focus, .text-area:focus { border-color: #2563eb; }
 
     .text-area {
       resize: vertical;
-      min-height: 100px;
+      min-height: 95px;
       line-height: 1.5;
+    }
+
+    .cr-fields-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .cr-fields-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 14px;
     }
 
     .upload-container {
@@ -253,6 +147,7 @@
       align-items: center;
       gap: 12px;
       width: fit-content;
+      max-width: 100%;
       font-size: 13px;
       color: #64748b;
       background: #ffffff;
@@ -309,25 +204,10 @@
       padding: 18px 20px;
     }
 
-    .card-blue {
-      background-color: #eff6ff !important;
-      border: 1px solid #bfdbfe !important;
-    }
-
-    .card-red {
-      background-color: #fef2f2 !important;
-      border: 1px solid #fecaca !important;
-    }
-
-    .card-green {
-      background-color: #f0fdf4 !important;
-      border: 1px solid #bbf7d0 !important;
-    }
-
-    .card-purple {
-      background-color: #faf5ff !important;
-      border: 1px solid #e9d5ff !important;
-    }
+    .card-blue { background-color: #eff6ff; border: 1px solid #bfdbfe; }
+    .card-red { background-color: #fef2f2; border: 1px solid #fecaca; }
+    .card-green { background-color: #f0fdf4; border: 1px solid #bbf7d0; }
+    .card-purple { background-color: #faf5ff; border: 1px solid #e9d5ff; }
 
     .info-header {
       display: flex;
@@ -384,9 +264,9 @@
       <nav>
         <a href="index.html" class="nav-item">🏠 Home</a>
         <a href="create-ticket.html" class="nav-item active">➕ Create Ticket</a>
+        <a href="change-requests.html" class="nav-item">🔄 Change Requests</a>
         <a href="dashboard.html" class="nav-item">📋 My Tickets</a>
         <a href="dashboard.html" class="nav-item">📊 SLA Monitoring</a>
-        <a href="dashboard.html" class="nav-item">⏱️ KPI Reports</a>
         <a href="feedback.html" class="nav-item">⭐ Feedback / Survey</a>
         <a href="login.html" class="nav-item">🔑 Sign In</a>
       </nav>
@@ -407,6 +287,8 @@
       <main class="content">
         <h1 class="page-title">Create a Support Ticket</h1>
         <p class="page-subtitle">Submit a new support request for an issue (Incident) or a change (Change Request).</p>
+
+        <div id="createErrorBanner" class="alert-banner-error"></div>
 
         <div class="content-grid">
           <div class="form-card">
@@ -462,6 +344,35 @@
                 <textarea class="text-area" id="descInput" placeholder="Provide detailed information about the issue or change request..." required></textarea>
               </div>
 
+              <div class="cr-fields-box" id="crFieldsBox">
+                <div class="cr-fields-title">Change Request Assessment Details (FR-04)</div>
+
+                <div class="field-group">
+                  <label>Justification (Gerekçe) <span class="req">*</span></label>
+                  <textarea class="text-area" id="justificationInput" style="min-height: 75px;" placeholder="Explain why this change is needed (business/operational reason)..."></textarea>
+                </div>
+
+                <div class="two-cols">
+                  <div class="field-group" style="margin-bottom: 0;">
+                    <label>Impact (Etki) <span class="req">*</span></label>
+                    <select class="select-input" id="impactSelect">
+                      <option value="Low">Low (Single User / Minimal)</option>
+                      <option value="Medium" selected>Medium (Department / Team)</option>
+                      <option value="High">High (Organization-wide)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group" style="margin-bottom: 0;">
+                    <label>Risk Level (Risk) <span class="req">*</span></label>
+                    <select class="select-input" id="riskSelect">
+                      <option value="Low">Low (Standard Change)</option>
+                      <option value="Medium" selected>Medium (Requires Testing)</option>
+                      <option value="High">High (Service Downtime Risk)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
               <div class="field-group">
                 <label>Attachment (Optional)</label>
                 <div class="upload-container">
@@ -472,7 +383,7 @@
               </div>
 
               <div class="form-buttons">
-                <button type="button" class="btn-cancel" onclick="document.getElementById('ticketForm').reset()">Cancel</button>
+                <button type="button" class="btn-cancel" onclick="resetFormState()">Cancel</button>
                 <button type="button" class="btn-submit" onclick="submitTicket()">Submit Ticket</button>
               </div>
             </form>
@@ -480,30 +391,22 @@
 
           <div class="side-cards">
             <div class="info-card card-blue">
-              <div class="info-header">
-                <span>ℹ️</span> SLA Information
-              </div>
+              <div class="info-header"><span>ℹ️</span> SLA Information</div>
               <p class="info-text">Target Resolution Time: <strong id="slaHours">4 hours</strong><br>Your request will be tracked according to our Service Level Agreement (SLA).</p>
             </div>
 
             <div class="info-card card-red">
-              <div class="info-header">
-                <span>⏫</span> Escalation Policy
-              </div>
+              <div class="info-header"><span>⏫</span> Escalation Policy</div>
               <p class="info-text">If the ticket is not resolved within the SLA, it will be automatically escalated to a senior technician (Level 2) and then to the IT manager (Level 3) if needed.</p>
             </div>
 
             <div class="info-card card-green">
-              <div class="info-header">
-                <span>📊</span> Quality & Customer Satisfaction
-              </div>
+              <div class="info-header"><span>📊</span> Quality & Customer Satisfaction</div>
               <p class="info-text">After your request is resolved, you will be asked to complete a short satisfaction survey to help us continuously improve our services (ISO 9001 – Customer Focus).</p>
             </div>
 
             <div class="info-card card-purple">
-              <div class="info-header">
-                <span>⚙️</span> Process Information (ISO 9001)
-              </div>
+              <div class="info-header"><span>⚙️</span> Process Information (ISO 9001)</div>
               <ul class="iso-checklist">
                 <li><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg> Recorded and traceable request (Clause 7.5)</li>
                 <li><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg> SLA-based service delivery (Clause 8.2)</li>
@@ -519,25 +422,43 @@
 
   <script src="js/api.js"></script>
   <script>
+    function showCreateError(msg) {
+      const el = document.getElementById("createErrorBanner");
+      el.innerText = msg;
+      el.style.display = "block";
+    }
+
+    function hideCreateError() {
+      const el = document.getElementById("createErrorBanner");
+      el.style.display = "none";
+      el.innerText = "";
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
-      if (!getAuthToken()) {
-        window.location.href = "login.html";
-        return;
-      }
+      if (!requireAuth()) return;
       const user = JSON.parse(localStorage.getItem("user") || "{}");
-      if (user.full_name) {
-        document.getElementById("userDisplay").innerText = user.full_name;
+      if (user.name || user.full_name) {
+        document.getElementById("userDisplay").innerText = user.name || user.full_name;
       }
     });
 
     function selectType(val) {
+      const crBox = document.getElementById("crFieldsBox");
       if (val === "Incident") {
         document.getElementById("incBox").className = "type-box active";
         document.getElementById("chgBox").className = "type-box";
+        crBox.style.display = "none";
       } else {
         document.getElementById("incBox").className = "type-box";
         document.getElementById("chgBox").className = "type-box active";
+        crBox.style.display = "block";
       }
+    }
+
+    function resetFormState() {
+      hideCreateError();
+      document.getElementById("ticketForm").reset();
+      selectType("Incident");
     }
 
     function changePriority() {
@@ -556,6 +477,7 @@
     }
 
     async function submitTicket() {
+      hideCreateError();
       const title = document.getElementById("subjInput").value.trim();
       const description = document.getElementById("descInput").value.trim();
       const category = document.getElementById("catSelect").value;
@@ -571,7 +493,36 @@
       }
 
       if (!title || !description) {
-        alert("Please fill in both Subject and Description fields.");
+        showCreateError("Lütfen Subject (Konu) ve Description (Açıklama) alanlarını doldurun.");
+        return;
+      }
+
+      if (requestType === "Change Request") {
+        const justification = document.getElementById("justificationInput").value.trim();
+        const impact = document.getElementById("impactSelect").value;
+        const risk = document.getElementById("riskSelect").value;
+
+        if (!justification) {
+          showCreateError("Change Request için Gerekçe (Justification) alanını doldurun.");
+          return;
+        }
+
+        const crPayload = {
+          title: title,
+          description: description,
+          category: category,
+          priority: priority,
+          justification: justification,
+          impact: impact,
+          risk: risk
+        };
+
+        try {
+          await createChangeRequestAPI(crPayload);
+          window.location.href = "change-requests.html";
+        } catch (error) {
+          showCreateError(error.message);
+        }
         return;
       }
 
@@ -579,16 +530,15 @@
         title: title,
         description: description,
         category: category,
-        request_type: requestType,
+        request_type: "Incident",
         priority: priority
       };
 
       try {
         await createTicketAPI(payload);
-        alert("Support ticket has been successfully created!");
         window.location.href = "dashboard.html";
       } catch (error) {
-        alert(error.message);
+        showCreateError(error.message);
       }
     }
   </script>

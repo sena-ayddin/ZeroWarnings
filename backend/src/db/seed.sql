@@ -1,17 +1,22 @@
 USE helpdesk_db;
 
 -- 1. Örnek Kullanıcılar
-INSERT INTO Users (full_name, email, password_hash, role, department) VALUES 
-('Ahmet Çalışan', 'ahmet@iku.edu.tr', '$2b$10$examplehashcift1', 'Employee', 'IT Support'),
-('Mehmet Teknisyen', 'mehmet@iku.edu.tr', '$2b$10$examplehashcift2', 'Technician', 'Helpdesk'),
-('Elif Admin', 'elif@iku.edu.tr', '$2b$10$examplehashcift3', 'Administrator', 'Management');
+INSERT INTO Users (
+    full_name, email, password_hash, role, department, created_at
+) VALUES 
+('Ahmet Çalışan', 'ahmet@iku.edu.tr', '$2b$10$examplehashcift1', 'Employee', 'IT Support', UTC_TIMESTAMP()),
+('Mehmet Teknisyen', 'mehmet@iku.edu.tr', '$2b$10$examplehashcift2', 'Technician', 'Helpdesk', UTC_TIMESTAMP()),
+('Elif Admin', 'elif@iku.edu.tr', '$2b$10$examplehashcift3', 'Administrator', 'Management', UTC_TIMESTAMP());
 
 -- 2. SLA Politikaları (Öncelik ve Dakika Bazlı - SDS-07 standartları)
-INSERT INTO SLA_Policies (policy_name, priority, response_time_minutes, resolution_time_minutes) VALUES 
-('Low Priority Policy', 'Low', 240, 960),
-('Medium Priority Policy', 'Medium', 120, 480),
-('High Priority Policy', 'High', 60, 240),
-('Critical Priority Policy', 'Critical', 15, 120);
+INSERT INTO SLA_Policies (
+    policy_name, priority, response_time_minutes,
+    resolution_time_minutes, created_at
+) VALUES 
+('Low Priority Policy', 'Low', 240, 960, UTC_TIMESTAMP()),
+('Medium Priority Policy', 'Medium', 120, 480, UTC_TIMESTAMP()),
+('High Priority Policy', 'High', 60, 240, UTC_TIMESTAMP()),
+('Critical Priority Policy', 'Critical', 15, 120, UTC_TIMESTAMP());
 
 -- 3. Örnek Bilet (SLA Politikasıyla ve UTC Saat Standardıyla Uyumlu)
 INSERT INTO Tickets (

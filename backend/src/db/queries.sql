@@ -1,6 +1,9 @@
 -- NOT: Bu sorgular referans amaçlıdır. 
 -- İş mantığı ve mesai saati (09:00 - 18:00) filtreleri nedeniyle 
 -- Backend API sonuçlarıyla aralarında küçük farklar bulunabilir.
+-- Parametreli INSERT ve UPDATE sorguları backend için şablondur.
+-- MySQL Workbench üzerinde sorgular ayrı ayrı çalıştırılmalıdır.
+-- Performans testleri için helpdesk_test_db kullanılmalıdır.
 
 USE helpdesk_db;
 
@@ -61,8 +64,9 @@ INSERT INTO Audit_Logs (
 VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP());
 
 -- 5. Change Requests Listeleme (Tickets ve Users ile JOIN)
--- Çalışan kendi kayıtlarını filtrelemek için WHERE t.user_id = ? koşulu eklenebilir;
--- Technician ve Administrator tüm kayıtları görebilir.
+-- Çalışan kendi kayıtlarını filtrelemek için
+-- WHERE cr.requested_by = ? koşulu eklenebilir.
+-- Erişim yetkileri backend tarafından kontrol edilmelidir.
 SELECT
     cr.change_id,
     t.ticket_id,
@@ -80,13 +84,13 @@ SELECT
     cr.risk_level,
     cr.status AS change_status,
     cr.planned_date,
-    t.created_at
+    cr.created_at
 FROM Change_Requests cr
-INNER JOIN Tickets t
+LEFT JOIN Tickets t
     ON cr.ticket_id = t.ticket_id
 LEFT JOIN Users u
     ON cr.requested_by = u.user_id
-ORDER BY t.created_at DESC;
+ORDER BY cr.created_at DESC;
 
 -- 6. Change Request Durum Güncelleme (Şablon Sorgu - ? Parametreli)
 -- NOT: Bu sorgu '?' parametre yer tutucuları içerdiği için doğrudan çalıştırılamayan bir şablondur
@@ -95,9 +99,12 @@ UPDATE Change_Requests
 SET status = ?
 WHERE change_id = ?;
 
--- 7. FCR (First Contact Resolution - İlk Temasta Çözüm Yüzdesi)
--- Tanım: Çözülen veya kapatılan biletler arasında eskalasyon olmadan (escalation_level = 1)
--- çözülen biletlerin yüzdesi (ISO 9001 Madde 9.1.1).
+-- 7. FCR (First Contact Resolution)
+-- NOT: Bu projede FCR için eskalasyon olmadan
+-- çözülen biletlerin yüzdesi yaklaşık gösterge olarak kullanılır.
+-- Bu hesaplama gerçek ilk temasta çözümü tek başına doğrulamaz.
+-- ISO 9001 Madde 9.1.1 kapsamındaki performans
+-- değerlendirme çalışmalarını destekler.
 SELECT
     COUNT(*) AS total_resolved_tickets,
     SUM(CASE WHEN escalation_level = 1 THEN 1 ELSE 0 END) AS fcr_tickets,
@@ -108,3 +115,32 @@ SELECT
     ) AS fcr_percent
 FROM Tickets
 WHERE status IN ('Resolved', 'Closed');
+
+-- 8. Get active SLA policy by priority
+SELECT
+    sla_policy_id,
+    priority,
+    response_time_minutes,
+    resolution_time_minutes,
+    warning_threshold_percent,
+    escalation_threshold_percent
+FROM SLA_Policies
+WHERE priority = 'High'
+AND is_active = 1
+ORDER BY sla_policy_id
+LIMIT 1;
+
+-- 9. Get assigned SLA details by priority and request type
+SELECT DISTINCT
+    t.priority,
+    t.request_type,
+    s.response_time_minutes,
+    s.resolution_time_minutes,
+    s.warning_threshold_percent,
+    s.escalation_threshold_percent
+FROM Tickets t
+JOIN SLA_Policies s
+    ON t.sla_policy_id = s.sla_policy_id
+WHERE t.priority = 'High'
+AND t.request_type = 'Incident'
+AND s.is_active = 1;
