@@ -4,7 +4,7 @@
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
-**Version:** 1.0
+**Version:** 1.1
 
 ## 1. Purpose and scope
 
@@ -25,7 +25,7 @@ This matrix maps the ISO 9001:2015 clauses assigned for the SDS-07 project to im
 
 ### 3.1 Clause 8.2 – Requirements for products and services
 
-The ticket controller validates the required title, description, category, priority, and request type. It reads an active SLA policy for the selected priority to populate the response due date when a policy is available. The resolution deadline is currently calculated by the SLA service using the configured priority constants. Capture a real ticket creation response to verify the values shown to the user.
+The ticket controller validates the required title, description, category, priority, and request type. It reads the first active SLA policy for the selected priority to populate `response_due_at` and stores that policy's ID on the ticket. The SLA service starts with configured default priority durations, then `app.js` refreshes its in-memory durations and warning/escalation thresholds from active `SLA_Policies` rows at startup and every five minutes. The ticket resolution deadline and API SLA status use these refreshed in-memory values. The background worker separately uses the policy row linked to each ticket. Test policy updates and existing-ticket behavior before claiming complete alignment between API status and worker escalation.
 
 ### 3.2 Clause 8.5.6 – Control of changes
 
@@ -37,7 +37,7 @@ No dedicated implementation for identifying and controlling nonconforming output
 
 ### 3.4 Clause 9.1.1 – Monitoring, measurement, analysis, and evaluation
 
-The Administrator KPI endpoint returns ticket counts, SLA compliance percentage, MTTR in business minutes/hours, FCR percentage, and CSAT summary. The SLA worker checks open tickets and records warning/escalation actions in `Audit_Logs`. Verify these outputs using a known test dataset.
+The Administrator KPI endpoint returns ticket counts, SLA compliance percentage, MTTR in business minutes/hours, FCR percentage, and CSAT summary. The SLA worker checks open tickets and records warning/escalation actions in `Audit_Logs`. It uses the policy row linked to each ticket and skips tickets without a valid positive resolution duration. Verify these outputs, including policy refresh and policy-update behavior, using a known test dataset.
 
 ### 3.5 Clause 9.1.2 – Customer satisfaction
 
