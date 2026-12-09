@@ -1,0 +1,8 @@
+PASS  Bilet listesi (Administrator)    kayıt=214  sıralı avg=4.7ms p95=7.7ms max=11.3ms | eşzamanlı(10) avg=32.1ms p95=45.8ms max=53.1ms
+PASS  Bilet listesi (Technician)       kayıt=214  sıralı avg=4.8ms p95=6.9ms max=9.8ms | eşzamanlı(10) avg=28.8ms p95=40.2ms max=46.8ms
+PASS  Bilet listesi (Employee)         kayıt=143  sıralı avg=3.3ms p95=4.5ms max=26.2ms | eşzamanlı(10) avg=24.1ms p95=36ms max=50.3ms
+PASS  KPI raporu                       kayıt=214  sıralı avg=1.5ms p95=2ms max=3.2ms | eşzamanlı(10) avg=8.4ms p95=10.9ms max=12.8ms
+PASS  SLA uyarıları                    kayıt=63  sıralı avg=1.5ms p95=2ms max=2.6ms | eşzamanlı(10) avg=7.5ms p95=13.9ms max=17.2ms
+PASS  Değişiklik talepleri             kayıt=3  sıralı avg=0.9ms p95=1.2ms max=1.3ms | eşzamanlı(10) avg=3.2ms p95=5.2ms max=7.1ms
+
+NFR-02: PASS (tüm uç noktalar 3 sn altında)

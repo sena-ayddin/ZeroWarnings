@@ -1,0 +1,168 @@
+{
+  "executed_at": "2026-12-08T20:50:01.138Z",
+  "base_url": "http://localhost:3000/api",
+  "database": "up",
+  "node": "v22.23.5",
+  "sequential_requests": 100,
+  "concurrency": 10,
+  "concurrent_requests": 200,
+  "target_ms": 3000,
+  "results": [
+    {
+      "endpoint": "GET /api/tickets",
+      "name": "Bilet listesi (Administrator)",
+      "role": "Administrator",
+      "records": 214,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 3.5,
+        "avg": 4.7,
+        "p95": 7.7,
+        "max": 11.3
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 6.8,
+        "avg": 32.1,
+        "p95": 45.8,
+        "max": 53.1,
+        "concurrency": 10,
+        "throughput_rps": 305.8
+      },
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/tickets",
+      "name": "Bilet listesi (Technician)",
+      "role": "Technician",
+      "records": 214,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 3.4,
+        "avg": 4.8,
+        "p95": 6.9,
+        "max": 9.8
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 6.8,
+        "avg": 28.8,
+        "p95": 40.2,
+        "max": 46.8,
+        "concurrency": 10,
+        "throughput_rps": 339.6
+      },
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/tickets",
+      "name": "Bilet listesi (Employee)",
+      "role": "Employee",
+      "records": 143,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 2.4,
+        "avg": 3.3,
+        "p95": 4.5,
+        "max": 26.2
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 4.8,
+        "avg": 24.1,
+        "p95": 36,
+        "max": 50.3,
+        "concurrency": 10,
+        "throughput_rps": 406.5
+      },
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/kpi",
+      "name": "KPI raporu",
+      "role": "Administrator",
+      "records": 214,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 1.2,
+        "avg": 1.5,
+        "p95": 2,
+        "max": 3.2
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 4.2,
+        "avg": 8.4,
+        "p95": 10.9,
+        "max": 12.8,
+        "concurrency": 10,
+        "throughput_rps": 1176.5
+      },
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/sla/alerts",
+      "name": "SLA uyarıları",
+      "role": "Technician",
+      "records": 63,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 1.3,
+        "avg": 1.5,
+        "p95": 2,
+        "max": 2.6
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 2.5,
+        "avg": 7.5,
+        "p95": 13.9,
+        "max": 17.2,
+        "concurrency": 10,
+        "throughput_rps": 1290.3
+      },
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/change-requests",
+      "name": "Değişiklik talepleri",
+      "role": "Administrator",
+      "records": 3,
+      "statuses": [
+        200
+      ],
+      "sequential": {
+        "n": 100,
+        "min": 0.6,
+        "avg": 0.9,
+        "p95": 1.2,
+        "max": 1.3
+      },
+      "concurrent": {
+        "n": 200,
+        "min": 1.8,
+        "avg": 3.2,
+        "p95": 5.2,
+        "max": 7.1,
+        "concurrency": 10,
+        "throughput_rps": 3125
+      },
+      "verdict": "PASS"
+    }
+  ]
+}

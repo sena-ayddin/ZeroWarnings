@@ -1,0 +1,107 @@
+{
+  "browser": "msedge",
+  "version": "158.0.4370.61",
+  "executed_at": "2026-12-08T20:51:03.261Z",
+  "viewport": "1366x768",
+  "headless": true,
+  "results": [
+    {
+      "id": "B-01",
+      "name": "Employee girişi ve ana sayfaya yönlendirme",
+      "expected": "index.html",
+      "actual": "index.html",
+      "status": "PASS",
+      "screenshot": "browser/msedge/01-login.png"
+    },
+    {
+      "id": "B-02",
+      "name": "Incident formu gönderilir ve listede görünür",
+      "expected": "dashboard.html + bilet listede",
+      "actual": "dashboard.html / listede=true",
+      "status": "PASS",
+      "screenshot": "browser/msedge/04-dashboard-after-incident.png"
+    },
+    {
+      "id": "B-03",
+      "name": "Değişiklik talebi formu gönderilir",
+      "expected": "HTTP 201, change-requests.html",
+      "actual": "formda kaldı: \"Doğrulama hatası\"",
+      "status": "FAIL",
+      "screenshot": "browser/msedge/05-create-change-request-result.png"
+    },
+    {
+      "id": "B-04",
+      "name": "Talep listesinde başlık / etki / risk görünür (CHG-2001)",
+      "expected": "Başlık \"E-posta Sunucusu...\" ve etki/risk değerleri",
+      "actual": "CHG-2001 - Kurumsal e-posta sunucusundaki TLS sertifikasının bakım penceresinde yenilenmesi. - - Pending",
+      "status": "FAIL",
+      "screenshot": "browser/msedge/06-change-requests-employee.png"
+    },
+    {
+      "id": "B-05",
+      "name": "Technician Approved talepte \"Uygulandı\" ve \"Başarısız\" düğmelerini görür",
+      "expected": "2 düğme",
+      "actual": "2 düğme",
+      "status": "PASS",
+      "screenshot": "browser/msedge/07-change-requests-technician.png"
+    },
+    {
+      "id": "B-06",
+      "name": "\"Uygulandı\" tıklanınca CHG-2002 Implemented olur",
+      "expected": "Implemented",
+      "actual": "durum değişmedi; hata: \"Pending durumundaki talep Implemented durumuna geçirilemez\"",
+      "status": "FAIL",
+      "screenshot": "browser/msedge/08-technician-click-implemented.png"
+    },
+    {
+      "id": "B-07",
+      "name": "\"Onayla\" tıklanınca CHG-2003 Approved olur",
+      "expected": "Approved",
+      "actual": "durum değişmedi; hata: \"Değişiklik talebi bulunamadı\"",
+      "status": "FAIL",
+      "screenshot": "browser/msedge/09-admin-click-approve.png"
+    },
+    {
+      "id": "B-08",
+      "name": "Dashboard KPI kartları ve SLA tablosu yüklenir",
+      "expected": "Toplam bilet sayısı görünür",
+      "actual": "kpiTotalTickets=\"5\"",
+      "status": "PASS",
+      "screenshot": "browser/msedge/10-dashboard-admin-kpi.png"
+    },
+    {
+      "id": "B-09",
+      "name": "CSAT sonuçları sayfası yüklenir",
+      "expected": "\"Toplam geri bildirim: N\"",
+      "actual": "getFeedbackResultsAPI is not defined (Giriş yapıp Administrator hesabıyla erişin.)",
+      "status": "FAIL",
+      "screenshot": "browser/msedge/11-feedback-results-admin.png"
+    },
+    {
+      "id": "B-10",
+      "name": "CSAT anket sayfası açılır ve form görünür",
+      "expected": "Form ve bilet seçimi görünür",
+      "actual": "1 seçenek",
+      "status": "PASS",
+      "screenshot": "browser/msedge/12-feedback-survey-employee.png"
+    },
+    {
+      "id": "B-11",
+      "name": "Yakalanmamış JavaScript hatası (uncaught exception) yok",
+      "expected": "0 hata",
+      "actual": "0 hata (konsoldaki tüm hata satırları: 7, results.json içinde)",
+      "status": "PASS",
+      "screenshot": null
+    }
+  ],
+  "jsErrors": [],
+  "consoleErrors": [
+    "login.html: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "dashboard.html: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "dashboard.html: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "dashboard.html: KPI fetch error: Error: Bu işlem için yetkiniz yok (gerekli rol: Administrator)",
+    "create-ticket.html: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "change-requests.html: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "change-requests.html: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

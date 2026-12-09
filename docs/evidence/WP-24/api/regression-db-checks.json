@@ -1,0 +1,239 @@
+{
+  "executed_at": "2026-12-08T20:51:18.296Z",
+  "total": 26,
+  "failed": 0,
+  "results": [
+    {
+      "tc": "TC-01",
+      "name": "INC-1025 resolution_due_at = addBusinessMinutes(created_at, 480)",
+      "expected": "2026-12-09T14:00:00.000Z",
+      "actual": "2026-12-09T14:00:00.000Z",
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-02",
+      "name": "Low/Medium/High/Critical süreleri",
+      "expected": {
+        "Low": 960,
+        "Medium": 480,
+        "High": 240,
+        "Critical": 120
+      },
+      "actual": {
+        "Low": 960,
+        "Medium": 480,
+        "High": 240,
+        "Critical": 120
+      },
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-03",
+      "name": "Mesai dışı 19:00-20:00 geçen mesai dk",
+      "expected": 0,
+      "actual": 0,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-03",
+      "name": "Cumartesi 10:00-14:00 geçen mesai dk",
+      "expected": 0,
+      "actual": 0,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-04",
+      "name": "Mesai içi 09:00-18:00 geçen mesai dk",
+      "expected": 540,
+      "actual": 540,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-04",
+      "name": "Cuma 17:00 + 120 mesai dk = Pzt 10:00 (İstanbul)",
+      "expected": "2026-12-14T07:00:00.000Z",
+      "actual": "2026-12-14T07:00:00.000Z",
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-05",
+      "name": "%80 Medium bilet: sla_warning_sent=1, escalation_level=1",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-05",
+      "name": "%80 Medium bilet audit",
+      "expected": [
+        "SLA_WARNING_75_PERCENT"
+      ],
+      "actual": [
+        "SLA_WARNING_75_PERCENT"
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-06",
+      "name": "%110 High bilet: is_escalated=1, level=2",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-06",
+      "name": "%110 High bilet audit",
+      "expected": [
+        "SLA_WARNING_75_PERCENT",
+        "SLA_ESCALATED_LEVEL_2"
+      ],
+      "actual": [
+        "SLA_WARNING_75_PERCENT",
+        "SLA_ESCALATED_LEVEL_2"
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-06",
+      "name": "%160 High bilet: is_escalated=1, level=3",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-06",
+      "name": "%160 High bilet audit",
+      "expected": [
+        "SLA_WARNING_75_PERCENT",
+        "SLA_ESCALATED_LEVEL_3"
+      ],
+      "actual": [
+        "SLA_WARNING_75_PERCENT",
+        "SLA_ESCALATED_LEVEL_3"
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-06",
+      "name": "Worker ikinci çalıştırmada tekrar kayıt yazmaz",
+      "expected": 2,
+      "actual": 2,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde TICKET_CREATED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde TICKET_ASSIGNED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde STATUS_CHANGED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde CUSTOMER_FEEDBACK_SUBMITTED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde CHANGE_REQUEST_CREATED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Audit_Logs içinde CHANGE_REQUEST_STATUS_CHANGED",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-10",
+      "name": "Kullanıcı işlemi kayıtlarında user_id ve zaman damgası dolu",
+      "expected": 0,
+      "actual": 0,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "refreshPolicies: 4 politika DB'den yüklendi",
+      "expected": 4,
+      "actual": 4,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "Yeni High süresi",
+      "expected": 120,
+      "actual": 120,
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "Yeni High son tarihi (Pzt 09:00 + 120 dk = 11:00)",
+      "expected": "2026-12-07T08:00:00.000Z",
+      "actual": "2026-12-07T08:00:00.000Z",
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "60/120 dk geçince durum WARNING (%50 eşik)",
+      "expected": "WARNING",
+      "actual": "WARNING",
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "Worker yeni %50 eşiğiyle uyarı verir (%60 geçmiş)",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "status": "PASS"
+    },
+    {
+      "tc": "TC-23",
+      "name": "Politika geri yüklendi (High 240)",
+      "expected": 240,
+      "actual": 240,
+      "status": "PASS"
+    }
+  ]
+}
