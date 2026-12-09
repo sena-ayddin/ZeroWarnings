@@ -254,11 +254,11 @@
         const resolved = kpi.resolved_tickets ?? kpi.resolvedTickets ?? kpi.closed_tickets ?? "-";
         const breached = kpi.breached_tickets ?? kpi.sla_breached ?? 0;
 
-        let compliance = kpi.sla_compliance_rate ?? kpi.slaComplianceRate ?? kpi.sla_compliance;
+        let compliance = kpi.sla_compliance_percent ?? kpi.sla_compliance_rate ?? kpi.slaComplianceRate ?? kpi.sla_compliance;
         if (compliance !== undefined && compliance !== null) {
           compliance = typeof compliance === "number" ? `${Math.round(compliance)}%` : compliance;
         } else {
-          compliance = "100%";
+          compliance = "N/A";
         }
 
         let avgRes = kpi.avg_resolution_minutes ?? kpi.avgResolutionMinutes ?? kpi.mttr_minutes;
@@ -268,13 +268,15 @@
           avgRes = kpi.avg_resolution_time || "N/A";
         }
 
-        const csat = kpi.avg_csat ?? kpi.csat_score ?? kpi.average_rating;
-        const surveyCount = kpi.total_feedbacks ?? kpi.feedback_count ?? 0;
+        const csat = kpi.average_csat ?? kpi.avg_csat ?? kpi.csat_score ?? kpi.average_rating;
+        const surveyCount = kpi.total_feedback ?? kpi.total_feedbacks ?? kpi.feedback_count ?? 0;
 
         document.getElementById("kpiTotalTickets").innerText = total;
         document.getElementById("kpiOpenTickets").innerText = `Open / Active: ${open}`;
         document.getElementById("kpiSlaCompliance").innerText = compliance;
-        document.getElementById("kpiBreachedCount").innerText = `SLA Breached: ${breached}`;
+        if (kpi.breached_tickets !== undefined || kpi.sla_breached !== undefined) {
+          document.getElementById("kpiBreachedCount").innerText = `SLA Breached: ${breached}`;
+        }
         document.getElementById("kpiAvgResolution").innerText = avgRes;
         document.getElementById("kpiResolvedCount").innerText = `Resolved / Closed: ${resolved}`;
         document.getElementById("kpiCsatScore").innerText = csat ? `${Number(csat).toFixed(1)} / 5` : "N/A";
@@ -367,6 +369,8 @@
           `;
           tbody.appendChild(row);
         });
+
+        document.getElementById("kpiBreachedCount").innerText = `SLA Breached: ${tickets.filter(t => t.sla && t.sla.slaStatus === "ESCALATED").length}`;
 
         const escalatedTicket = tickets.find(t => t.sla && t.sla.slaStatus === "ESCALATED");
         if (escalatedTicket) {
