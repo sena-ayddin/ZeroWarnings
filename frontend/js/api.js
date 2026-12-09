@@ -195,6 +195,20 @@ async function updateChangeRequestStatusAPI(id, status) {
   return data;
 }
 
+async function getFeedbackResultsAPI() {
+  const response = await fetch(`${API_BASE_URL}/feedback`, {
+    method: "GET",
+    headers: getAuthHeaders()
+  });
+
+  handleUnauthorized(response.status);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || data.error?.message || "Geri bildirim sonuçları alınamadı.");
+  }
+  return data;
+}
+
 async function submitFeedbackAPI(ticketNumber, feedbackData) {
   const response = await fetch(`${API_BASE_URL}/tickets/${ticketNumber}/feedback`, {
     method: "POST",

@@ -328,7 +328,20 @@
       const canManageStatus = isTechnicianOrAdmin(user);
       document.getElementById("actionsHeader").style.display = canManageStatus ? "" : "none";
 
-      await Promise.all([loadKPICards(), loadLiveSlaAlerts()]);
+      // /api/kpi sadece Administrator, /api/sla/alerts Technician ve Administrator içindir
+      const isAdminUser = (user.role || "").toLowerCase().includes("admin");
+      const tasks = [];
+      if (isAdminUser) tasks.push(loadKPICards());
+      if (canManageStatus) tasks.push(loadLiveSlaAlerts());
+      if (!isAdminUser) {
+        const kpiCard = document.getElementById("kpiTotalTickets").parentElement;
+        if (kpiCard && kpiCard.parentElement) kpiCard.parentElement.style.display = "none";
+      }
+      if (!canManageStatus) {
+        const alertsPanel = document.getElementById("slaAlertsBody").closest(".panel-card");
+        if (alertsPanel) alertsPanel.style.display = "none";
+      }
+      await Promise.all(tasks);
 
       try {
         const tickets = await getTicketsAPI();
