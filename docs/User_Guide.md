@@ -1,5 +1,4 @@
 
-
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
@@ -16,7 +15,7 @@ Install or prepare the following before setup:
 
 - Node.js (a current LTS release) and npm
 - MySQL Server 8.0 or later
-- MySQL Workbench or another MySQL client
+- A MySQL client (Workbench is optional; the command-line `mysql` client can also be used)
 - Git, if cloning the repository
 - A modern browser (Chrome, Edge, or Firefox)
 - VS Code or another code editor (optional)
@@ -44,6 +43,19 @@ SELECT * FROM Tickets;
 The project database is named `helpdesk_db`. The schema includes the main tables `Users`, `SLA_Policies`, `Tickets`, `Change_Requests`, `Audit_Logs`, and `Customer_Feedback`.
 
 **Important:** Do not repeatedly run `seed.sql` against an already seeded database; duplicate-key errors may occur. For a clean reset, use a fresh database and follow the database setup instructions agreed by the team.
+
+### Optional isolated test database
+
+For SLA/CSAT acceptance testing, use a separate database so test tickets and feedback do not modify the normal development data. The repository includes dedicated test copies of the schema and seed scripts:
+
+```bash
+mysql -u root -p < backend/src/db/test-schema.sql
+mysql -u root -p < backend/src/db/test-seed.sql
+```
+
+These scripts create and populate `helpdesk_test_db`. To run the backend against this database, set `DB_NAME=helpdesk_test_db` in the local `backend/.env` file before starting the backend. Keep this setting for the test session only; restore `DB_NAME=helpdesk_db` when returning to the normal development database. The real `.env` file must not be committed.
+
+The test database scripts are prepared from the project's current `schema.sql` and `seed.sql`. Their execution on a live MySQL server has not yet been verified; record the actual result before marking clean installation or database acceptance as PASS.
 
 ## 5. Configure the backend
 
