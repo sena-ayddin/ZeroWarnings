@@ -44,18 +44,35 @@ The project database is named `helpdesk_db`. The schema includes the main tables
 
 **Important:** Do not repeatedly run `seed.sql` against an already seeded database; duplicate-key errors may occur. For a clean reset, use a fresh database and follow the database setup instructions agreed by the team.
 
-### Optional isolated test database
+### Optional isolated test database (SLA/CSAT)
 
-For SLA/CSAT acceptance testing, use a separate database so test tickets and feedback do not modify the normal development data. The repository includes dedicated test copies of the schema and seed scripts:
+For SLA/CSAT acceptance testing, use `helpdesk_test_db` so test tickets and feedback do not modify the normal `helpdesk_db` data. The repository contains dedicated test copies of the database scripts:
+
+- `backend/src/db/test-schema.sql` — creates `helpdesk_test_db` and its tables, constraints, and indexes.
+- `backend/src/db/test-seed.sql` — inserts the sample users, SLA policies, tickets, and change requests into `helpdesk_test_db`.
+
+Run these commands from the project root on a machine that has MySQL Server and the MySQL command-line client:
 
 ```bash
 mysql -u root -p < backend/src/db/test-schema.sql
 mysql -u root -p < backend/src/db/test-seed.sql
 ```
 
-These scripts create and populate `helpdesk_test_db`. To run the backend against this database, set `DB_NAME=helpdesk_test_db` in the local `backend/.env` file before starting the backend. Keep this setting for the test session only; restore `DB_NAME=helpdesk_db` when returning to the normal development database. The real `.env` file must not be committed.
+Run `test-schema.sql` first and `test-seed.sql` second. The seed is intended for a fresh test database; do not repeatedly run it against an already seeded database because duplicate-key errors may occur. Verify the target database before proceeding:
 
-The test database scripts are prepared from the project's current `schema.sql` and `seed.sql`. Their execution on a live MySQL server has not yet been verified; record the actual result before marking clean installation or database acceptance as PASS.
+```sql
+USE helpdesk_test_db;
+SHOW TABLES;
+SELECT COUNT(*) AS total_users FROM Users;
+```
+
+For scripts and the backend to use the test database, set the following in the local `backend/.env` file before starting the API or running SLA test-data commands:
+
+```env
+DB_NAME=helpdesk_test_db
+```
+
+Restore `DB_NAME=helpdesk_db` when returning to normal development. Keep the real `.env` file private and do not commit it. The presence of these SQL files documents the setup procedure; it does not prove that they have been executed successfully. Record the actual MySQL output and evidence before marking the test-database setup or acceptance tests as PASS.
 
 ## 5. Configure the backend
 
