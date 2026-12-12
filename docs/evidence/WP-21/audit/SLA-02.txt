@@ -1,0 +1,9 @@
+SLA-02 - %75 uyarı eşiği
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 6 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+-----------+--------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value | new_value                                        | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+-----------+--------------------------------------------------+---------------------+
+| 1      | NULL    | Ticket      | 6         | SLA_WARNING_75_PERCENT | NULL      | {"percentage_elapsed":75,"threshold_percent":75} | 2026-12-12 13:47:07 |
++--------+---------+-------------+-----------+------------------------+-----------+--------------------------------------------------+---------------------+
+(1 satır)

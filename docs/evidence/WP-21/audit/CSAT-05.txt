@@ -1,0 +1,3 @@
+CSAT-05 - Açık ticket -> 409
+
+Bu ticket için feedback satırı yok; dolayısıyla feedback audit kaydı yok.

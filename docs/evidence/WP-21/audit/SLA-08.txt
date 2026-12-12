@@ -1,0 +1,10 @@
+SLA-08 - Mevcut ticket'ın bağlı politikası değişirse API / worker
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 13 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+-----------+-----------------------------------------------------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value | new_value                                                                                     | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+-----------+-----------------------------------------------------------------------------------------------+---------------------+
+| 14     | 1       | Ticket      | 13        | TICKET_CREATED         | NULL      | {"ticket_number":"INC-1027","priority":"Low","category":"Software","request_type":"Incident"} | 2026-12-12 13:52:21 |
+| 15     | NULL    | Ticket      | 13        | SLA_WARNING_75_PERCENT | NULL      | {"percentage_elapsed":83.35,"threshold_percent":75}                                           | 2026-12-12 13:53:21 |
++--------+---------+-------------+-----------+------------------------+-----------+-----------------------------------------------------------------------------------------------+---------------------+
+(2 satır)

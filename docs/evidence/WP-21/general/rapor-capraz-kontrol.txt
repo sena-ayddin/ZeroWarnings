@@ -1,0 +1,34 @@
+Rapor hazırlanırken ham SQL/API/audit/log dosyaları betik sonuçlarından bağımsız olarak yeniden kontrol edildi.
+
+ok   SLA-01 SQL ve audit  [('0', '0', '1') []]
+ok   SLA-01 API 200  [[200]]
+ok   SLA-02 SQL ve audit  [('1', '0', '1') ['SLA_WARNING_75_PERCENT']]
+ok   SLA-02 API 200  [[200]]
+ok   SLA-03 SQL ve audit  [('1', '1', '2') ['SLA_WARNING_75_PERCENT', 'SLA_ESCALATED_LEVEL_2']]
+ok   SLA-03 API 200  [[200]]
+ok   SLA-04 SQL ve audit  [('1', '1', '3') ['SLA_WARNING_75_PERCENT', 'SLA_ESCALATED_LEVEL_3']]
+ok   SLA-04 API 200  [[200]]
+ok   SLA-05 SQL ve audit  [('1', '1', '2') ['SLA_WARNING_75_PERCENT', 'SLA_ESCALATED_LEVEL_2', 'STATUS_CHANGED', 'TICKET_ASSIGNED']]
+ok   SLA-05 API 200  [[200, 200]]
+ok   SLA-06 HTTP 200,200,403,401  [[200, 200, 403, 401]]
+ok   SLA-07 HTTP  [[201, 201, 200, 200]]
+ok   SLA-08 HTTP  [[201, 200, 200, 200, 200]]
+ok   SLA-09A değişmedi, audit yok  [('0', '0', '1')]
+ok   SLA-09B değişmedi, audit yok  [('0', '0', '1')]
+ok   SLA-09C değişmedi, audit yok  [('0', '0', '1')]
+ok   SLA-09 kontrol ticket level 3  [3]
+ok   CSAT-01 HTTP ve satır  [[201] satır=1]
+ok   CSAT-02 HTTP ve satır  [[400] satır=0]
+ok   CSAT-03 HTTP ve satır  [[400] satır=0]
+ok   CSAT-04 HTTP ve satır  [[400, 400] satır=0]
+ok   CSAT-05 HTTP ve satır  [[409] satır=0]
+ok   CSAT-06 HTTP ve satır  [[403] satır=0]
+ok   CSAT-07 HTTP ve satır  [[409] satır=1]
+ok   CSAT-06 ticket gerçekten başkasının ve çözülmüş  [{'ticket_id': '21', 'ticket_number': 'INC-1031', 'status': 'Resolved', 'owner_id': '2', 'owner_email': 'mehmet@iku.edu.tr', 'owner_role': 'Technician'}]
+ok   CSAT-05 ticket açık
+ok   CSAT-08 HTTP 200,403,403,401  [[200, 403, 403, 401]]
+ok   CSAT-09 API = puanlardan hesap  [[5, 4, 2] -> 3/3.67]
+ok   worker loglarında hata yok (11 log)
+ok   state.json 18 PASS
+
+SORUN: yok

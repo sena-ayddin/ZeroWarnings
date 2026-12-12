@@ -1,0 +1,29 @@
+CSAT-09 - KPI total_feedback / average_csat = SQL
+
+=== TEST ÖNCESİ ===
+mysql> SELECT COUNT(*) AS total_feedback, SUM(satisfaction_rating) AS toplam, ROUND(AVG(satisfaction_rating), 2) AS average_csat FROM Customer_Feedback;
++----------------+--------+--------------+
+| total_feedback | toplam | average_csat |
++----------------+--------+--------------+
+| 1              | 5      | 5.00         |
++----------------+--------+--------------+
+(1 satır)
+
+=== TEST SONRASI ===
+mysql> SELECT feedback_id, ticket_id, user_id, satisfaction_rating FROM Customer_Feedback ORDER BY feedback_id;
++-------------+-----------+---------+---------------------+
+| feedback_id | ticket_id | user_id | satisfaction_rating |
++-------------+-----------+---------+---------------------+
+| 1           | 18        | 1       | 5                   |
+| 2           | 22        | 1       | 4                   |
+| 3           | 23        | 1       | 2                   |
++-------------+-----------+---------+---------------------+
+(3 satır)
+
+mysql> SELECT COUNT(*) AS total_feedback, SUM(satisfaction_rating) AS toplam, ROUND(AVG(satisfaction_rating), 2) AS average_csat FROM Customer_Feedback;
++----------------+--------+--------------+
+| total_feedback | toplam | average_csat |
++----------------+--------+--------------+
+| 3              | 11     | 3.67         |
++----------------+--------+--------------+
+(1 satır)

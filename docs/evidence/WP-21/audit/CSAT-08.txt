@@ -1,0 +1,3 @@
+CSAT-08 - Sonuçlara Administrator / Employee erişimi
+
+Salt-okunur test; audit kaydı beklenmez.

@@ -1,0 +1,63 @@
+Temizlik - 2026-12-12 17:00:50
+
+Silinen test ticket'ları:
+mysql> SELECT ticket_id, ticket_number, title, status, sla_warning_sent, is_escalated, escalation_level FROM Tickets WHERE ticket_number LIKE 'WP21-%' OR title LIKE 'WP21 %' ORDER BY ticket_id;
++-----------+-------------------------------+-----------------------------------------+----------+------------------+--------------+------------------+
+| ticket_id | ticket_number                 | title                                   | status   | sla_warning_sent | is_escalated | escalation_level |
++-----------+-------------------------------+-----------------------------------------+----------+------------------+--------------+------------------+
+| 5         | WP21-SLA-SLA-01-1797083225824 | WP-21 SLA-01                            | Open     | 0                | 0            | 1                |
+| 6         | WP21-SLA-SLA-02-1797083225832 | WP-21 SLA-02                            | Open     | 1                | 0            | 1                |
+| 7         | WP21-SLA-SLA-03-1797083225837 | WP-21 SLA-03                            | Open     | 1                | 1            | 2                |
+| 8         | WP21-SLA-SLA-04-1797083225842 | WP-21 SLA-04                            | Open     | 1                | 1            | 3                |
+| 9         | WP21-SLA-05-1797083225897     | WP21 05                                 | Resolved | 1                | 1            | 2                |
+| 10        | WP21-SLA-CANARY-1797083228023 | WP21 CANARY                             | Open     | 1                | 1            | 3                |
+| 11        | INC-1025                      | WP21 SLA-07 degisiklik oncesi           | Open     | 0                | 0            | 1                |
+| 12        | INC-1026                      | WP21 SLA-07 degisiklik sonrasi          | Open     | 0                | 0            | 1                |
+| 13        | INC-1027                      | WP21 SLA-08 mevcut ticket               | Open     | 1                | 0            | 1                |
+| 14        | WP21-SLA-09A-1797083604032    | WP21 09A                                | Open     | 0                | 0            | 1                |
+| 15        | WP21-SLA-09B-1797083604038    | WP21 09B                                | Open     | 0                | 0            | 1                |
+| 16        | WP21-SLA-09C-1797083604042    | WP21 09C                                | Open     | 0                | 0            | 1                |
+| 17        | WP21-SLA-09K-1797083604051    | WP21 09K                                | Open     | 1                | 1            | 3                |
+| 18        | INC-1028                      | WP21 CSAT-01 sahibi Employee, Resolved  | Resolved | 0                | 0            | 1                |
+| 19        | INC-1029                      | WP21 CSAT-02-04 gecersiz puan, Resolved | Resolved | 0                | 0            | 1                |
+| 20        | INC-1030                      | WP21 CSAT-05 acik ticket                | Open     | 0                | 0            | 1                |
+| 21        | INC-1031                      | WP21 CSAT-06 baska kullanici, Resolved  | Resolved | 0                | 0            | 1                |
+| 22        | INC-1032                      | WP21 CSAT-09 puan 4                     | Resolved | 0                | 0            | 1                |
+| 23        | INC-1033                      | WP21 CSAT-09 puan 2                     | Resolved | 0                | 0            | 1                |
++-----------+-------------------------------+-----------------------------------------+----------+------------------+--------------+------------------+
+(19 satır)
+
+Silinen test politikaları:
+mysql> SELECT sla_policy_id, policy_name FROM SLA_Policies WHERE policy_name LIKE 'WP21-%';
++---------------+-------------------+
+| sla_policy_id | policy_name       |
++---------------+-------------------+
+| 5             | WP21-SLA-SLA-01   |
+| 6             | WP21-SLA-SLA-02   |
+| 7             | WP21-SLA-SLA-03   |
+| 8             | WP21-SLA-SLA-04   |
+| 9             | WP21-SLA-SLA-05   |
+| 10            | WP21-SLA-09-ZERO  |
+| 11            | WP21-SLA-09-NEG   |
+| 12            | WP21-SLA-09-VALID |
++---------------+-------------------+
+(8 satır)
+
+Kayıt sayıları:
++-------------------+-----------+-----------------+------------------+
+| tablo             | baslangic | temizlik_oncesi | temizlik_sonrasi |
++-------------------+-----------+-----------------+------------------+
+| Users             | 3         | 3               | 3                |
+| SLA_Policies      | 4         | 12              | 4                |
+| Tickets           | 4         | 23              | 4                |
+| Audit_Logs        | 0         | 36              | 0                |
+| Customer_Feedback | 0         | 3               | 0                |
++-------------------+-----------+-----------------+------------------+
+(5 satır)
+
+SLA_Policies başlangıçla aynı: true
+Kalan ticket'lar başlangıçla aynı (durum/SLA alanları): true
+seed:passwords test kullanıcılarının password_hash alanını güncelledi (beklenen; geri alınmadı).
+helpdesk_db bu MySQL sunucusunda yok (dokunulacak veritabanı bulunmadı).
+Ana DB önce : {"exists":false,"tables":{}}
+Ana DB sonra: {"exists":false,"tables":{}}

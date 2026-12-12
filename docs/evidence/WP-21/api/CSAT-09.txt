@@ -1,0 +1,56 @@
+CSAT-09 - KPI total_feedback / average_csat = SQL
+
+# 2026-12-12 16:58:25
+POST http://localhost:3000/api/tickets/22/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":4}
+--> HTTP 201
+{
+  "success": true,
+  "feedback": {
+    "feedback_id": 2,
+    "ticket_id": 22,
+    "user_id": 1,
+    "satisfaction_rating": 4,
+    "comments": null,
+    "submitted_at": "2026-12-12T13:58:25.000Z"
+  }
+}
+
+# 2026-12-12 16:58:25
+POST http://localhost:3000/api/tickets/23/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":2}
+--> HTTP 201
+{
+  "success": true,
+  "feedback": {
+    "feedback_id": 3,
+    "ticket_id": 23,
+    "user_id": 1,
+    "satisfaction_rating": 2,
+    "comments": null,
+    "submitted_at": "2026-12-12T13:58:25.000Z"
+  }
+}
+
+# 2026-12-12 16:58:25
+GET http://localhost:3000/api/kpi
+Authorization: Bearer <gizlendi: Administrator>
+--> HTTP 200
+{
+  "success": true,
+  "kpi": {
+    "total_tickets": 23,
+    "open_tickets": 17,
+    "resolved_tickets": 6,
+    "resolved_this_month": 6,
+    "sla_compliance_percent": 83.33,
+    "mttr_minutes": 33.34,
+    "mttr_hours": 0.56,
+    "fcr_percent": 83.33,
+    "total_feedback": 3,
+    "average_csat": 3.67,
+    "generated_at": "2026-12-12T13:58:25.062Z"
+  }
+}

@@ -1,0 +1,10 @@
+SLA-04 - %150 eskalasyon (Level 3)
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 8 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+------------------------+---------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value              | new_value                                         | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+------------------------+---------------------------------------------------+---------------------+
+| 4      | NULL    | Ticket      | 8         | SLA_WARNING_75_PERCENT | NULL                   | {"percentage_elapsed":150,"threshold_percent":75} | 2026-12-12 13:47:07 |
+| 5      | NULL    | Ticket      | 8         | SLA_ESCALATED_LEVEL_3  | {"escalation_level":1} | {"escalation_level":3,"percentage_elapsed":150}   | 2026-12-12 13:47:07 |
++--------+---------+-------------+-----------+------------------------+------------------------+---------------------------------------------------+---------------------+
+(2 satır)

@@ -1,0 +1,48 @@
+SLA-03 - %100 eskalasyon (Level 2)
+
+# 2026-12-12 16:48:07
+GET http://localhost:3000/api/tickets/7
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 7,
+    "ticket_number": "WP21-SLA-SLA-03-1797083225837",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 7,
+    "title": "WP-21 SLA-03",
+    "description": "Automated acceptance-test ticket for SLA-03.",
+    "category": "Software",
+    "priority": "High",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 2,
+    "created_at": "2026-12-11T13:00:00.000Z",
+    "updated_at": "2026-12-12T13:47:07.000Z",
+    "first_response_at": null,
+    "response_due_at": null,
+    "resolution_due_at": null,
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": true,
+    "is_escalated": true,
+    "escalated_at": "2026-12-12T13:47:07.000Z",
+    "sla": {
+      "ticketId": "WP21-SLA-SLA-03-1797083225837",
+      "priority": "High",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-14T08:00:00.000Z",
+      "totalMinutes": 240,
+      "elapsedMinutes": 120,
+      "remainingMinutes": 120,
+      "percentageElapsed": 50,
+      "slaStatus": "ON_TRACK",
+      "warning": false,
+      "escalated": false
+    }
+  }
+}
+
+GET /api/sla/alerts --> HTTP 200; bu ticket'ın kaydı: LİSTEDE YOK

@@ -1,0 +1,55 @@
+CSAT-08 - Sonuçlara Administrator / Employee erişimi
+
+# 2026-12-12 16:57:19
+GET http://localhost:3000/api/feedback
+Authorization: Bearer <gizlendi: Administrator>
+--> HTTP 200
+{
+  "success": true,
+  "count": 1,
+  "feedback": [
+    {
+      "feedback_id": 1,
+      "satisfaction_rating": 5,
+      "comments": "WP-21: sorun hızlıca çözüldü.",
+      "created_at": "2026-12-12T13:55:13.000Z",
+      "ticket_number": "INC-1028"
+    }
+  ]
+}
+
+# 2026-12-12 16:57:19
+GET http://localhost:3000/api/feedback
+Authorization: Bearer <gizlendi: Employee>
+--> HTTP 403
+{
+  "success": false,
+  "error": {
+    "status": 403,
+    "message": "Bu işlem için yetkiniz yok (gerekli rol: Administrator)"
+  }
+}
+
+# 2026-12-12 16:57:19
+GET http://localhost:3000/api/feedback
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 403
+{
+  "success": false,
+  "error": {
+    "status": 403,
+    "message": "Bu işlem için yetkiniz yok (gerekli rol: Administrator)"
+  }
+}
+
+# 2026-12-12 16:57:19
+GET http://localhost:3000/api/feedback
+Authorization: (yok)
+--> HTTP 401
+{
+  "success": false,
+  "error": {
+    "status": 401,
+    "message": "Yetkilendirme token'ı gerekli (Authorization: Bearer <token>)"
+  }
+}

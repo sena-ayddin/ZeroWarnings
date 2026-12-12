@@ -1,0 +1,9 @@
+# 2026-12-12 16:43:01
+GET http://localhost:3000/api/health
+Authorization: (yok)
+--> HTTP 200
+{
+  "status": "ok",
+  "database": "up",
+  "time": "2026-12-12T13:43:01.918Z"
+}

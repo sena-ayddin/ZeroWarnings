@@ -1,0 +1,45 @@
+SLA-07 - Aktif politika değişikliği API'ye yansır
+
+=== TEST ÖNCESİ ===
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 2;
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name            | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 2             | Medium Priority Policy | Medium   | 480                     | 75                        | 100                          | 1         |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)
+
+-- Geçici değişiklik sonrası politika:
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 2;
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name            | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 2             | Medium Priority Policy | Medium   | 60                      | 50                        | 80                           | 1         |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)
+
+=== TEST SONRASI ===
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 11;
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| ticket_id | ticket_number | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at   | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| 11        | INC-1025      | 1       | 2             | Medium   | Open   | 2026-12-12 13:52:17 | 2026-12-14 14:00:00 | 0                | 0            | 1                | NULL         | NULL        | NULL       |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+(1 satır)
+
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 12;
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| ticket_id | ticket_number | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at   | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| 12        | INC-1026      | 1       | 2             | Medium   | Open   | 2026-12-11 14:09:59 | 2026-12-14 07:00:00 | 0                | 0            | 1                | NULL         | NULL        | NULL       |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+(1 satır)
+
+-- Politika geri yüklendi:
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 2;
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name            | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 2             | Medium Priority Policy | Medium   | 480                     | 75                        | 100                          | 1         |
++---------------+------------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)

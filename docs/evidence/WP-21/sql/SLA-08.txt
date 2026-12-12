@@ -1,0 +1,53 @@
+SLA-08 - Mevcut ticket'ın bağlı politikası değişirse API / worker
+
+=== TEST ÖNCESİ ===
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 13;
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| ticket_id | ticket_number | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at   | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| 13        | INC-1027      | 1       | 1             | Low      | Open   | 2026-12-11 13:19:59 | 2026-12-15 13:00:00 | 0                | 0            | 1                | NULL         | NULL        | NULL       |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+------------+
+(1 satır)
+
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 1;
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name         | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 1             | Low Priority Policy | Low      | 960                     | 75                        | 100                          | 1         |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)
+
+-- Backend çalışırken politika değiştirildi (2026-12-12 16:52:21):
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 1;
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name         | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 1             | Low Priority Policy | Low      | 120                     | 75                        | 100                          | 1         |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)
+
+=== TEST SONRASI ===
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 13;
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| ticket_id | ticket_number | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at   | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at          |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| 13        | INC-1027      | 1       | 1             | Low      | Open   | 2026-12-11 13:19:59 | 2026-12-15 13:00:00 | 1                | 0            | 1                | NULL         | NULL        | 2026-12-12 13:53:21 |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+(1 satır)
+
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 13;
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| ticket_id | ticket_number | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at   | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at          |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| 13        | INC-1027      | 1       | 1             | Low      | Open   | 2026-12-11 13:19:59 | 2026-12-15 13:00:00 | 1                | 0            | 1                | NULL         | NULL        | 2026-12-12 13:53:21 |
++-----------+---------------+---------+---------------+----------+--------+---------------------+---------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+(1 satır)
+
+-- Politika geri yüklendi:
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 1;
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name         | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 1             | Low Priority Policy | Low      | 960                     | 75                        | 100                          | 1         |
++---------------+---------------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)

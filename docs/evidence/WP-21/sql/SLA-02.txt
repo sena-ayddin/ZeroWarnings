@@ -1,0 +1,30 @@
+SLA-02 - %75 uyarı eşiği
+
+=== TEST ÖNCESİ ===
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 6;
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| ticket_id | ticket_number                 | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at |
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+------------+
+| 6         | WP21-SLA-SLA-02-1797083225832 | 1       | 6             | High     | Open   | 2026-12-11 13:30:00 | NULL              | 0                | 0            | 1                | NULL         | NULL        | NULL       |
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+------------+
+(1 satır)
+
+mysql> SELECT sla_policy_id, policy_name, priority, resolution_time_minutes, warning_threshold_percent, escalation_threshold_percent, is_active FROM SLA_Policies WHERE sla_policy_id = 6;
++---------------+-----------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| sla_policy_id | policy_name     | priority | resolution_time_minutes | warning_threshold_percent | escalation_threshold_percent | is_active |
++---------------+-----------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+| 6             | WP21-SLA-SLA-02 | High     | 120                     | 75                        | 100                          | 1         |
++---------------+-----------------+----------+-------------------------+---------------------------+------------------------------+-----------+
+(1 satır)
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 6 ORDER BY log_id;
+(0 satır)
+
+=== TEST SONRASI ===
+mysql> SELECT ticket_id, ticket_number, user_id, sla_policy_id, priority, status, created_at, resolution_due_at, sla_warning_sent, is_escalated, escalation_level, escalated_at, resolved_at, updated_at FROM Tickets WHERE ticket_id = 6;
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| ticket_id | ticket_number                 | user_id | sla_policy_id | priority | status | created_at          | resolution_due_at | sla_warning_sent | is_escalated | escalation_level | escalated_at | resolved_at | updated_at          |
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+| 6         | WP21-SLA-SLA-02-1797083225832 | 1       | 6             | High     | Open   | 2026-12-11 13:30:00 | NULL              | 1                | 0            | 1                | NULL         | NULL        | 2026-12-12 13:47:07 |
++-----------+-------------------------------+---------+---------------+----------+--------+---------------------+-------------------+------------------+--------------+------------------+--------------+-------------+---------------------+
+(1 satır)

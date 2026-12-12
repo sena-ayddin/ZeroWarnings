@@ -1,0 +1,219 @@
+SLA-09 - Eksik/geçersiz süreli politika worker tarafından atlanır
+
+# 2026-12-12 16:53:28
+GET http://localhost:3000/api/tickets/14
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 14,
+    "ticket_number": "WP21-SLA-09A-1797083604032",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 10,
+    "title": "WP21 09A",
+    "description": "WP-21 test kaydı",
+    "category": "Software",
+    "priority": "High",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T09:59:59.000Z",
+    "updated_at": null,
+    "first_response_at": null,
+    "response_due_at": null,
+    "resolution_due_at": null,
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": false,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "WP21-SLA-09A-1797083604032",
+      "priority": "High",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-11T13:59:59.000Z",
+      "totalMinutes": 240,
+      "elapsedMinutes": 300.02,
+      "remainingMinutes": 0,
+      "percentageElapsed": 100,
+      "slaStatus": "ESCALATED",
+      "warning": true,
+      "escalated": true
+    }
+  }
+}
+
+# 2026-12-12 16:53:28
+GET http://localhost:3000/api/tickets/15
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 15,
+    "ticket_number": "WP21-SLA-09B-1797083604038",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": null,
+    "title": "WP21 09B",
+    "description": "WP-21 test kaydı",
+    "category": "Software",
+    "priority": "High",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T09:59:59.000Z",
+    "updated_at": null,
+    "first_response_at": null,
+    "response_due_at": null,
+    "resolution_due_at": null,
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": false,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "WP21-SLA-09B-1797083604038",
+      "priority": "High",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-11T13:59:59.000Z",
+      "totalMinutes": 240,
+      "elapsedMinutes": 300.02,
+      "remainingMinutes": 0,
+      "percentageElapsed": 100,
+      "slaStatus": "ESCALATED",
+      "warning": true,
+      "escalated": true
+    }
+  }
+}
+
+# 2026-12-12 16:53:28
+GET http://localhost:3000/api/tickets/16
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 16,
+    "ticket_number": "WP21-SLA-09C-1797083604042",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 11,
+    "title": "WP21 09C",
+    "description": "WP-21 test kaydı",
+    "category": "Software",
+    "priority": "High",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T09:59:59.000Z",
+    "updated_at": null,
+    "first_response_at": null,
+    "response_due_at": null,
+    "resolution_due_at": null,
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": false,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "WP21-SLA-09C-1797083604042",
+      "priority": "High",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-11T13:59:59.000Z",
+      "totalMinutes": 240,
+      "elapsedMinutes": 300.02,
+      "remainingMinutes": 0,
+      "percentageElapsed": 100,
+      "slaStatus": "ESCALATED",
+      "warning": true,
+      "escalated": true
+    }
+  }
+}
+
+# 2026-12-12 16:53:28
+GET http://localhost:3000/api/sla/alerts
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "count": 6,
+  "alerts": [
+    {
+      "ticket_id": 8,
+      "ticket_number": "WP21-SLA-SLA-04-1797083225842",
+      "title": "WP-21 SLA-04",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 60,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 75
+    },
+    {
+      "ticket_id": 10,
+      "ticket_number": "WP21-SLA-CANARY-1797083228023",
+      "title": "WP21 CANARY",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 39.98,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 83.34
+    },
+    {
+      "ticket_id": 14,
+      "ticket_number": "WP21-SLA-09A-1797083604032",
+      "title": "WP21 09A",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "ESCALATED",
+      "remaining_minutes": 0,
+      "escalation_level": 1,
+      "resolution_due_at": null,
+      "percentage_elapsed": 100
+    },
+    {
+      "ticket_id": 15,
+      "ticket_number": "WP21-SLA-09B-1797083604038",
+      "title": "WP21 09B",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "ESCALATED",
+      "remaining_minutes": 0,
+      "escalation_level": 1,
+      "resolution_due_at": null,
+      "percentage_elapsed": 100
+    },
+    {
+      "ticket_id": 16,
+      "ticket_number": "WP21-SLA-09C-1797083604042",
+      "title": "WP21 09C",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "ESCALATED",
+      "remaining_minutes": 0,
+      "escalation_level": 1,
+      "resolution_due_at": null,
+      "percentage_elapsed": 100
+    },
+    {
+      "ticket_id": 17,
+      "ticket_number": "WP21-SLA-09K-1797083604051",
+      "title": "WP21 09K",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "ESCALATED",
+      "remaining_minutes": 0,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 100
+    }
+  ]
+}
