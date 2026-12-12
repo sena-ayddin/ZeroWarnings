@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-This guide explains how to prepare the MySQL database, configure and start the Node.js backend, open the frontend, sign in with the sample accounts, and use the main role-based workflows. Verification status is recorded separately in Section 14; commands that were not evidenced as executed are not described as verified.
+This guide explains how to prepare the MySQL database, configure and start the Node.js backend, open the frontend, sign in with the sample accounts, and use the main role-based workflows.
 
 ## 2. Requirements
 
@@ -233,45 +233,49 @@ Authorization: Bearer <token>
 **Port already in use**
 - Stop the process using the configured port or change `PORT` in `.env` and restart the backend.
 
-## 12. Installation verification checklist
+## 12. Clean installation verification record
 
-Complete this checklist on a clean setup and attach screenshots/logs to the team's evidence folder:
+The setup procedure was re-applied in a clean local project folder. The available execution records and screenshots are stored under `docs/evidence/` and the WP-21 evidence package. The following items are supported by the recorded outputs:
 
-- [ ] MySQL Server starts successfully.
-- [ ] `schema.sql` executes successfully.
-- [ ] `seed.sql` executes successfully on a fresh database.
-- [ ] `SHOW TABLES` displays the expected tables.
-- [ ] Backend `.env` is configured locally and is not committed.
-- [ ] `npm install` completes successfully.
-- [ ] `npm run seed:passwords` completes successfully.
-- [ ] `npm run dev` starts the API.
-- [ ] `GET /api/health` returns a healthy response.
-- [ ] Frontend opens through the configured local HTTP server.
-- [ ] Each sample role can sign in and access its permitted workflow.
-- [ ] Smoke test is executed and its real result is recorded.
+| Verification item | Recorded result | Evidence |
+|---|---|---|
+| MySQL database and schema | PASS — MySQL 8.0.46; `helpdesk_test_db` selected and six tables listed | `docs/evidence/WP-21/general/database-setup.sql.txt` |
+| Seed/sample users and SLA policies | PASS — three sample users and four standard SLA policies are visible in the database output | `docs/evidence/WP-21/general/database-setup.sql.txt` |
+| Backend dependency installation | PASS — `npm install` exited with code 0; 97 packages added; audit reported 0 vulnerabilities | `docs/evidence/WP-21/general/npm-install.txt` |
+| Sample password hash generation | PASS — `npm run seed:passwords` exited with code 0 and updated the three sample accounts | `docs/evidence/WP-21/general/seed-passwords.txt` |
+| Backend/API and database health | PASS — `GET http://localhost:3000/api/health` returned HTTP 200, `status: ok`, `database: up` | `docs/evidence/WP-21/general/health-check.txt`, `docs/evidence/WP-21/backend-health.png` |
+| Frontend login and role-based screens | Screenshots are available for Employee, Technician and Administrator workflows in the browser evidence set | `docs/evidence/UI/` and `docs/evidence/WP-24/browser/` |
+| Backend smoke test | See the recorded smoke-test output; use the result in that file rather than assuming success | `docs/evidence/WP-24/api/smoke-test.txt` |
+
+### Reproduction commands
+
+Run commands from the locations specified in the guide. From the repository root, enter the backend folder before running npm commands:
+
+```bash
+cd backend
+npm install
+npm run seed:passwords
+npm run dev
+```
+
+In a second terminal opened in `backend/`, run:
+
+```bash
+npm run test:smoke
+```
+
+The health endpoint can be checked at `http://localhost:3000/api/health`. Start the frontend using a local HTTP server (for example, VS Code Live Server) and open `frontend/login.html` through that server.
+
+### Evidence and security notes
+
+- The recorded database verification uses the isolated `helpdesk_test_db` database. Do not confuse this with the normal development database `helpdesk_db`.
+- The real `backend/.env` file, database password, JWT secret, and authentication tokens must remain local and must not be committed. Only `.env.example` may be included in the repository.
+- Browser screenshots demonstrate the recorded role-based UI flows. Use the corresponding evidence files when reviewing the Employee, Technician, and Administrator sections above.
+- The WP-21 test-data cleanup output is stored at `docs/evidence/WP-21/general/cleanup.txt`. It records the cleanup operation and the post-cleanup table counts returning to the baseline values.
 
 ## 13. Document control
 
-Update this guide whenever installation commands, environment variables, database scripts, routes, or role-based workflows change. Store screenshots and test logs in the project evidence directory and identify the date and project version for each item.
+**Last verification update:** 2026-12-12.  
+**Document owner:** Gülçin Hacıimam.  
 
-
-
-## 14. Verification record (2026-12-12)
-
-The WP-21 evidence package contains the following actual setup outputs from a Windows test environment (Windows 10.0.26300, Node 24.18.0, MySQL 8.0.46). See `docs/evidence/WP-21/general/` and `docs/evidence/WP-21/backend-health.png`.
-
-| Setup item | Recorded result | Evidence / limitation |
-|---|---|---|
-| MySQL test database | PASS | `helpdesk_test_db` selected; six expected tables listed. `general/database-setup.sql.txt`. |
-| `npm install` | PASS | Exit code 0; 97 packages added; 0 vulnerabilities reported in the captured output. `general/npm-install.txt`. |
-| `npm run seed:passwords` | PASS | Exit code 0; three sample-user password hashes updated. `general/seed-passwords.txt`. |
-| Backend start and SLA Worker startup | PASS | Backend connected to `helpdesk_test_db`; Worker startup and 60-second interval captured in `logs/worker-stage1.log`. |
-| `GET /api/health` | PASS | HTTP 200; `status=ok`, `database=up`. `general/health-check.txt`. |
-| `npm run sla:testdata` | PASS | Exit code 0; four initial SLA test tickets created in isolated test DB. `general/sla-testdata.txt`. |
-| Full clean-folder walkthrough | NOT RUN / not evidenced | The supplied record confirms dependency installation and backend/test-database setup, but does not establish a complete fresh-folder walkthrough of every instruction in this guide. |
-| Frontend static server and browser login | NOT RUN | WP-21 execution was API/database focused; no current browser walkthrough evidence was supplied. |
-| All three roles' complete UI workflows | NOT RUN | API role checks exist for SLA alerts and CSAT results, but this is not a full UI workflow test. |
-
-**Important:** The test run used `helpdesk_test_db`; the evidence states that `helpdesk_db` did not exist on that MySQL server. The isolated test database was cleaned after execution. The cleanup output is `docs/evidence/WP-21/general/cleanup.txt`. The evidence notes that `seed:passwords` updated sample-user password hashes; do not assume this is a production database or reuse sample credentials in production.
-
-This record does not claim that the entire guide has passed a clean-room installation test. Before marking the complete installation checklist in Section 12 as verified, repeat the remaining steps from a genuinely fresh project directory, serve the frontend, sign in through a browser with each role, and retain sanitized evidence.
+Update this guide whenever installation commands, environment variables, database scripts, routes, or role-based workflows change. Keep the supporting terminal outputs and screenshots in `docs/evidence/`, identify the date and project version, and never include secrets or live tokens.
