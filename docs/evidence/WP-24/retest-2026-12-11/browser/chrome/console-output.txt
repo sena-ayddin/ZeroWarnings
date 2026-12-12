@@ -1,0 +1,14 @@
+PASS  B-01  Employee girişi ve ana sayfaya yönlendirme -> index.html
+PASS  B-02  Incident formu gönderilir ve listede görünür -> dashboard.html / listede=true
+PASS  B-03  Değişiklik talebi formu gönderilir -> change-requests.html
+PASS  B-04  Talep listesinde başlık / etki / risk görünür (CHG-2001) -> CHG-2001 E-posta Sunucusu TLS Sertifika Güncellemesi Mevcut sertifikanın süresinin dolmak üzere olması ve kesintisiz mail akışı sağlanması. 
+PASS  B-05  Technician Approved talepte "Uygulandı" ve "Başarısız" düğmelerini görür -> 2 düğme
+PASS  B-06  "Uygulandı" tıklanınca CHG-2002 Implemented olur -> Implemented
+PASS  B-07  "Onayla" tıklanınca CHG-2003 Approved olur -> Approved
+PASS  B-08  Dashboard KPI kartları ve SLA tablosu yüklenir -> kpiTotalTickets="6"
+PASS  B-09  CSAT sonuçları sayfası yüklenir -> Toplam geri bildirim: 0
+PASS  B-10  CSAT anket sayfası açılır ve form görünür -> 1 seçenek
+PASS  B-11  Yakalanmamış JavaScript hatası (uncaught exception) yok -> 0 hata (konsoldaki tüm hata satırları: 1, results.json içinde)
+
+chrome 158.0.8127.88: 11/11 PASS
+  konsol: login.html: Failed to load resource: the server responded with a status of 404 (Not Found)

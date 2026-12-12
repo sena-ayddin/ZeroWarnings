@@ -1,0 +1,7 @@
+PASS  U-00  Seed başlangıç durumları (beklenen {"CHG-2001":"Pending/Open","CHG-2002":"Approved/In Progress","CHG-2003":"Pending/Open"}, gelen {"CHG-2001":"Pending/Open","CHG-2002":"Approved/In Progress","CHG-2003":"Pending/Open"})
+PASS  U-01  Admin "Reddet" CHG-2001 -> Rejected, bilet Closed; diğerleri değişmez (beklenen {"CHG-2001":"Rejected/Closed","CHG-2002":"Approved/In Progress","CHG-2003":"Pending/Open"}, gelen {"CHG-2001":"Rejected/Closed","CHG-2002":"Approved/In Progress","CHG-2003":"Pending/Open"})
+PASS  U-02  Admin "Onayla" CHG-2003 -> Approved, bilet In Progress (beklenen "Approved/In Progress", gelen "Approved/In Progress")
+PASS  U-03  Technician "Başarısız" CHG-2003 -> Failed, bilet Closed; CHG-2002 değişmez (beklenen {"CHG-2001":"Rejected/Closed","CHG-2002":"Approved/In Progress","CHG-2003":"Failed/Closed"}, gelen {"CHG-2001":"Rejected/Closed","CHG-2002":"Approved/In Progress","CHG-2003":"Failed/Closed"})
+PASS  U-04  Technician "Uygulandı" CHG-2002 -> Implemented, bilet Resolved (beklenen "Implemented/Resolved", gelen "Implemented/Resolved")
+
+msedge 158.0.4370.61: 5/5 PASS
