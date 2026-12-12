@@ -4,7 +4,7 @@
 
 1. **Step 1 — Sign In & Role-Based Authentication (`login.html`):**
    * Open `http://127.0.0.1:5500/login.html`.
-   * Click the **Employee** (`ahmet@iku.edu.tr` / `Emp123!`) autofill button and sign in; verify that the user's name (`Ahmet Yılmaz`) appears in the top-right header.
+   * Click the **Employee** (`ahmet@iku.edu.tr` / `Emp123!`) autofill button and sign in; verify that the user's name (`Ahmet Çalışan`) appears in the top-right header.
    * *Screenshot:* `01-login-screen.png`
 
 2. **Step 2 — Creating an Incident Ticket (`create-ticket.html`):**
