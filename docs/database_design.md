@@ -182,6 +182,12 @@ The following relationships define how the database tables are connected.
 
 ---
 
+#### 4.1 EER Diagram
+
+On 12.12.2026, an EER diagram was generated in MySQL Workbench using Reverse Engineer on `helpdesk_clean_db`. The diagram displays all six tables, their primary keys, foreign key columns and relationships. It provides a visual reference for the database structure created during the clean installation.
+
+---
+
 ### 5. KPI and Performance Reporting
 
 The system will calculate KPI values using the information stored in the database. These values will be displayed on the administrator dashboard.
@@ -329,18 +335,41 @@ Additional business rules must be enforced by the application, including:
 
 The database structure alone does not enforce all application-level business rules.
 
+#### 10.1 Clean Installation Data Integrity Verification (12.12.2026)
+
+The backend smoke test completed successfully in the clean installation environment. The following checks were observed in the test output:
+
+| Verification | Expected Behavior | Result |
+|---|---|---|
+| Ticket assignment | Technician assignment and first response timestamp are recorded. | PASS |
+| Ticket resolution | Resolution timestamp is recorded when a ticket is resolved. | PASS |
+| Closed ticket protection | Further updates to closed tickets are rejected (HTTP 409). | PASS |
+| Feedback rating validation | Invalid ratings are rejected (HTTP 400). | PASS |
+| Feedback ownership | Feedback from a user other than the ticket owner is rejected (HTTP 403). | PASS |
+| Duplicate feedback | A second feedback submission for the same ticket is rejected (HTTP 409). | PASS |
+| Change request approval | Unauthorized approval is rejected (HTTP 403). | PASS |
+| Change request implementation | Implementation before approval is rejected (HTTP 409). | PASS |
+| Linked ticket consistency | Approval, implementation and rejection update the linked ticket status as expected. | PASS |
+
+The KPI response reported 7 total tickets, 4 open tickets, 3 resolved/closed tickets and 1 feedback record with an average CSAT score of 5 after the smoke test operations.
+
+These results verify the observed application and database integration behavior. They do not constitute independent direct SQL tests of every constraint or foreign key delete rule.
+
+Test evidence: [Clean Installation Test Evidence](evidence/Clean_Install/).
+
 ---
 
 ### 11. Database Environment Separation
 
-Two separate databases are used during development and testing.
+Three separate database environments are used for development, performance testing and clean installation verification.
 
 | Database | Purpose |
 |---|---|
 | helpdesk_db | Main development and demonstration environment. |
 | helpdesk_test_db | SQL performance and data consistency testing. |
+| helpdesk_clean_db | Clean installation and backend smoke testing (12.12.2026). |
 
-Both databases use the same table structure.
+The development and performance test databases use the same table structure. The clean installation EER diagram also shows the six expected tables.
 
 The performance test database contains:
 
