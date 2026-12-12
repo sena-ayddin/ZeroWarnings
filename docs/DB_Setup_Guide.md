@@ -5,12 +5,14 @@
 
 This guide explains how to install and configure the MySQL database for the **ISO 9001 Compliant IT Service Desk and Process Tracking System (SDS-07)** project.
 
-Two separate databases are used:
+Three separate databases are used:
 
 - `helpdesk_db`: Main development and demonstration database.
 - `helpdesk_test_db`: Database for performance and SQL query testing.
+- `helpdesk_clean_db`: Separate database used for clean installation and integration verification.
 
 Performance test records must not be inserted into the main database.
+Clean installation tests must not modify the main development database.
 
 ## 2. Requirements
 
@@ -368,3 +370,109 @@ Database backups containing sensitive information must not be uploaded to a publ
 - [ ] Index usage verified.
 - [ ] SLA data consistency verified.
 - [ ] Performance test results documented.
+
+## 15. Clean Installation and Integration Verification
+
+**Test Date:** 12.12.2026
+
+**Project:** SDS-07 – Zero Warnings
+
+### 15.1 Clean Database Installation
+
+A separate database named `helpdesk_clean_db` was used to verify the installation process without modifying the main development database.
+
+The installation procedure includes:
+
+1. Download the project from the GitHub repository.
+2. Open MySQL Workbench.
+3. Create the clean database using a local copy of the current schema.sql script.
+4. Insert the initial sample data into the clean database.
+5. Configure the backend .env file with DB_NAME=helpdesk_clean_db.
+6. Install the backend dependencies using npm install.
+7. Generate the test account password hashes using npm run seed:passwords.
+8. Start the backend application.
+
+The original database scripts in the GitHub repository should remain unchanged during this process.
+
+### 15.2 Backend Connection Verification
+
+The backend health endpoint was checked using:
+
+http://localhost:3000/api/health
+
+The endpoint returned:
+
+- Application status: ok
+- Database status: up
+
+This confirmed that the backend application could successfully connect to the clean database.
+
+### 15.3 Frontend Configuration
+
+Open a separate terminal inside the frontend folder and execute:
+
+```bash
+npx http-server -p 8080 -a 127.0.0.1
+```
+
+Open the following address in the browser:
+
+http://127.0.0.1:8080/login.html
+
+Both the backend and frontend servers must remain running.
+
+If a CORS error occurs, configure the backend .env file with:
+
+```env
+CORS_ORIGIN=http://127.0.0.1:8080
+```
+
+Restart the backend after modifying the environment configuration.
+
+### 15.4 Integration Test Results
+
+| Verification | Result |
+|---|---|
+| Clean database installation | PASS |
+| Backend database connection | PASS |
+| API health endpoint | PASS |
+| Frontend accessibility | PASS |
+| Employee login | PASS |
+| Technician login | PASS |
+| Administrator login | PASS |
+| Change request listing | PASS |
+| Dashboard data retrieval | PASS |
+| Automated backend smoke tests | PASS |
+
+The automated smoke test completed successfully and reported that all tests passed.
+
+The smoke tests created additional test records in the clean database. Therefore, record counts after testing may differ from the initial seed data counts.
+
+### 15.5 Test Evidence
+
+Clean installation and integration test evidence is available in:
+
+[Clean Installation Test Evidence](evidence/Clean_Install/)
+
+### 15.6 Clean Installation Checklist
+
+- [x] Separate clean database created.
+- [x] Database schema installed.
+- [x] Initial sample data inserted.
+- [x] Backend dependencies installed.
+- [x] Database connection verified.
+- [x] Frontend server started.
+- [x] CORS configuration verified.
+- [x] Employee login verified.
+- [x] Technician login verified.
+- [x] Administrator login verified.
+- [x] Automated smoke tests completed successfully.
+- [x] Test evidence uploaded to GitHub.
+
+### 15.7 Conclusion
+
+The clean installation and integration verification were successfully completed on 12.12.2026.
+
+The results demonstrate that the application can be installed and connected to a separate MySQL database in the tested local environment.
+
+These results do not constitute full production deployment or load testing verification.
