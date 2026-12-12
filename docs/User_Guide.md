@@ -1,4 +1,5 @@
 
+
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
@@ -7,7 +8,7 @@
 
 ## 1. Purpose
 
-This guide explains how to prepare the MySQL database, configure and start the Node.js backend, open the frontend, sign in with the sample accounts, and use the main role-based workflows.
+This guide explains how to prepare the MySQL database, configure and start the Node.js backend, open the frontend, sign in with the sample accounts, and use the main role-based workflows. Verification status is recorded separately in Section 14; commands that were not evidenced as executed are not described as verified.
 
 ## 2. Requirements
 
@@ -253,3 +254,24 @@ Complete this checklist on a clean setup and attach screenshots/logs to the team
 
 Update this guide whenever installation commands, environment variables, database scripts, routes, or role-based workflows change. Store screenshots and test logs in the project evidence directory and identify the date and project version for each item.
 
+
+
+## 14. Verification record (2026-12-12)
+
+The WP-21 evidence package contains the following actual setup outputs from a Windows test environment (Windows 10.0.26300, Node 24.18.0, MySQL 8.0.46). See `docs/evidence/WP-21/general/` and `docs/evidence/WP-21/backend-health.png`.
+
+| Setup item | Recorded result | Evidence / limitation |
+|---|---|---|
+| MySQL test database | PASS | `helpdesk_test_db` selected; six expected tables listed. `general/database-setup.sql.txt`. |
+| `npm install` | PASS | Exit code 0; 97 packages added; 0 vulnerabilities reported in the captured output. `general/npm-install.txt`. |
+| `npm run seed:passwords` | PASS | Exit code 0; three sample-user password hashes updated. `general/seed-passwords.txt`. |
+| Backend start and SLA Worker startup | PASS | Backend connected to `helpdesk_test_db`; Worker startup and 60-second interval captured in `logs/worker-stage1.log`. |
+| `GET /api/health` | PASS | HTTP 200; `status=ok`, `database=up`. `general/health-check.txt`. |
+| `npm run sla:testdata` | PASS | Exit code 0; four initial SLA test tickets created in isolated test DB. `general/sla-testdata.txt`. |
+| Full clean-folder walkthrough | NOT RUN / not evidenced | The supplied record confirms dependency installation and backend/test-database setup, but does not establish a complete fresh-folder walkthrough of every instruction in this guide. |
+| Frontend static server and browser login | NOT RUN | WP-21 execution was API/database focused; no current browser walkthrough evidence was supplied. |
+| All three roles' complete UI workflows | NOT RUN | API role checks exist for SLA alerts and CSAT results, but this is not a full UI workflow test. |
+
+**Important:** The test run used `helpdesk_test_db`; the evidence states that `helpdesk_db` did not exist on that MySQL server. The isolated test database was cleaned after execution. The cleanup output is `docs/evidence/WP-21/general/cleanup.txt`. The evidence notes that `seed:passwords` updated sample-user password hashes; do not assume this is a production database or reuse sample credentials in production.
+
+This record does not claim that the entire guide has passed a clean-room installation test. Before marking the complete installation checklist in Section 12 as verified, repeat the remaining steps from a genuinely fresh project directory, serve the frontend, sign in through a browser with each role, and retain sanitized evidence.
