@@ -1,7 +1,5 @@
-
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
-**Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
 **Version:** 1.1  
 **Review date:** 2026-12-12  
 **Status:** Updated against the supplied integrated project ZIP and WP-21 execution evidence. This is a project-level standards mapping, not certification.
@@ -52,7 +50,7 @@ The project is an academic software implementation. This document does not claim
 
 ## 6. Verification status at the 2026-12-12 review
 
-The supplied WP-21 report documents the integrated API/database/worker execution and supporting screenshots/logs under `docs/evidence/WP-21/`. The 18 acceptance checks (SLA-01–09 and CSAT-01–09) are recorded PASS against their stated acceptance criteria, with the B1–B3 implementation findings retained as open issues. Two isolated unit checks also passed; they are not substitutes for acceptance tests. UI/browser validation and a complete clean-folder frontend walkthrough remain NOT RUN.
+The supplied WP-21 report documents the integrated API/database/worker execution and supporting screenshots/logs under `docs/evidence/WP-21/`. The 18 acceptance checks (SLA-01–09 and CSAT-01–09) are recorded PASS against their stated acceptance criteria, with the B1–B3 implementation findings recorded (B2 was fixed on 2026-12-13 in commit 967e35f and covered by `npm run test:alerts`; B1 and B3 remain open known limitations). Two isolated unit checks also passed; they are not substitutes for acceptance tests. The WP-21 run itself did not cover the UI; browser validation (Chrome, Firefox, Edge) was executed separately under WP-24 (`docs/evidence/WP-24/`) and the clean-install rehearsal is recorded in `docs/evidence/Clean_Install/`.
 
 ## 7. Verification and evidence rules
 

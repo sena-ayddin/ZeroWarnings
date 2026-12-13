@@ -1,7 +1,5 @@
-
 **Project:** IT Service Desk and Process Tracking System  
 **Project Code:** SDS-07  
-**Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
 **Version:** 1.2  
 **Execution date:** 2026-12-12 (Europe/Istanbul)  
 **Execution status:** Executed against the integrated backend and `helpdesk_test_db`; see `docs/evidence/WP-21/WP-21_Test_Report.md`.  
@@ -16,10 +14,10 @@ This document defines the end-to-end acceptance checks for SLA warning/escalatio
 | Field | Value to record |
 |---|---|
 | Test date/time | 2026-12-12; detailed per-test timestamps in `docs/evidence/WP-21/WP-21_Test_Report.md` |
-| Git commit / version | Not available in supplied ZIP; it contains no `.git` metadata. Record the commit after importing/pushing to Git. |
+| Git commit / version | Testler 12.12.2026'da çalıştırıldı; kod tabanı GitHub deposundaki (`sena-ayddin/ZeroWarnings`) `main` dalıdır. B2 düzeltmesi sonradan 967e35f ile eklendi (13.12.2026). |
 | Backend URL | `http://localhost:3000` (or actual configured URL) |
 | Frontend URL | NOT RUN – frontend was not part of WP-21 API acceptance execution. |
-| Database | `helpdesk_db` / [record test database] |
+| Database | `helpdesk_test_db` (test veritabanı; `helpdesk_db` etkilenmedi) |
 | Browser | NOT RUN – browser/UI acceptance was not executed. |
 | Tester | Gülçin Hacıimam (execution record supplied with WP-21 evidence) |
 | Test data | Ticket IDs 5–23; role accounts Employee, Technician and Administrator. Full identifiers are in `docs/evidence/WP-21/`. |
@@ -42,7 +40,7 @@ The repository's SLA worker uses the `SLA_Policies` row linked to each ticket th
 
 **Important implementation note:** `slaService.js` starts with the default durations in `backend/src/config/slaPolicies.js`. `app.js` calls `refreshPolicies(pool)` after the database connection check and every five minutes, updating the in-memory durations and warning/escalation thresholds from active `SLA_Policies` rows. The ticket deadline/status calculations use these refreshed in-memory values. Separately, `slaWorker.js` reads the policy row linked to each ticket through `Tickets.sla_policy_id`; it skips a ticket if that row has no valid positive resolution duration. Missing/zero warning and escalation thresholds fall back to 75% and 100%, and Level 3 is the escalation threshold plus 50 percentage points.
 
-**Policy-update test required:** if a policy is changed after a ticket is created, the service may use the latest policy for that priority while the worker uses the policy row linked to the existing ticket. Test and record this case before claiming that the two paths are fully aligned. Keep the execution status as NOT RUN until the tests have actually been performed.
+**Policy-update test required:** if a policy is changed after a ticket is created, the service may use the latest policy for that priority while the worker uses the policy row linked to the existing ticket. Test and record this case before claiming that the two paths are fully aligned. Bu durum SLA-08 testinde çalıştırılmış ve B1 olarak kayda geçirilmiştir (bkz. Bölüm 3).
 
 ## 4. CSAT acceptance tests
 

@@ -12,6 +12,7 @@ npm run seed:passwords      # seed kullanıcılarına gerçek bcrypt şifresi ya
 npm run dev                 # http://localhost:3000
 npm run test:smoke          # (ayrı terminalde) uçtan uca duman testi
 npm run test:sla            # SLA politika yükleme birim testi (veritabanı gerekmez)
+npm run test:alerts         # SLA uyarı listesi birim testi
 ```
 
 ## Test kullanıcıları (seed:passwords sonrası)
