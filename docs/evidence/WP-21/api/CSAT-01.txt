@@ -1,0 +1,18 @@
+CSAT-01 - Geçerli puan ve yorum -> 201
+
+# 2026-12-12 16:55:13
+POST http://localhost:3000/api/tickets/18/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":5,"comments":"WP-21: sorun hızlıca çözüldü."}
+--> HTTP 201
+{
+  "success": true,
+  "feedback": {
+    "feedback_id": 1,
+    "ticket_id": 18,
+    "user_id": 1,
+    "satisfaction_rating": 5,
+    "comments": "WP-21: sorun hızlıca çözüldü.",
+    "submitted_at": "2026-12-12T13:55:13.000Z"
+  }
+}

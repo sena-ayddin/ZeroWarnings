@@ -1,0 +1,4 @@
+SLA-01 - Uyarı eşiğinin altındaki ticket
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 5 ORDER BY log_id;
+(0 satır)

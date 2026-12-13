@@ -1,0 +1,24 @@
+SLA-06 - SLA alerts rol erişimi
+
+=== TEST ÖNCESİ ===
+mysql> SELECT user_id, email, role, is_active FROM Users ORDER BY user_id;
++---------+-------------------+---------------+-----------+
+| user_id | email             | role          | is_active |
++---------+-------------------+---------------+-----------+
+| 1       | ahmet@iku.edu.tr  | Employee      | 1         |
+| 2       | mehmet@iku.edu.tr | Technician    | 1         |
+| 3       | elif@iku.edu.tr   | Administrator | 1         |
++---------+-------------------+---------------+-----------+
+(3 satır)
+
+=== TEST SONRASI ===
+mysql> SELECT ticket_id, ticket_number, status, sla_warning_sent, is_escalated, escalation_level FROM Tickets WHERE status IN ('Open','In Progress','Pending') AND (sla_warning_sent = 1 OR is_escalated = 1) ORDER BY ticket_id;
++-----------+-------------------------------+--------+------------------+--------------+------------------+
+| ticket_id | ticket_number                 | status | sla_warning_sent | is_escalated | escalation_level |
++-----------+-------------------------------+--------+------------------+--------------+------------------+
+| 6         | WP21-SLA-SLA-02-1797083225832 | Open   | 1                | 0            | 1                |
+| 7         | WP21-SLA-SLA-03-1797083225837 | Open   | 1                | 1            | 2                |
+| 8         | WP21-SLA-SLA-04-1797083225842 | Open   | 1                | 1            | 3                |
+| 10        | WP21-SLA-CANARY-1797083228023 | Open   | 1                | 1            | 3                |
++-----------+-------------------------------+--------+------------------+--------------+------------------+
+(4 satır)

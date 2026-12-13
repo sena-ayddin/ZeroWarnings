@@ -1,0 +1,22 @@
+SLA-05 - Resolved ticket yeniden eskale edilmez
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 9 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value              | new_value                                            | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| 6      | NULL    | Ticket      | 9         | SLA_WARNING_75_PERCENT | NULL                   | {"percentage_elapsed":108.35,"threshold_percent":75} | 2026-12-12 13:47:07 |
+| 7      | NULL    | Ticket      | 9         | SLA_ESCALATED_LEVEL_2  | {"escalation_level":1} | {"escalation_level":2,"percentage_elapsed":108.35}   | 2026-12-12 13:47:07 |
+| 8      | 2       | Ticket      | 9         | STATUS_CHANGED         | {"status":"Open"}      | {"status":"Resolved"}                                | 2026-12-12 13:47:08 |
+| 9      | 2       | Ticket      | 9         | TICKET_ASSIGNED        | {"assigned_to":null}   | {"assigned_to":2}                                    | 2026-12-12 13:47:08 |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+(4 satır)
+
+-- Kontrol ticket'ı:
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 10 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value              | new_value                                            | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| 10     | NULL    | Ticket      | 10        | SLA_WARNING_75_PERCENT | NULL                   | {"percentage_elapsed":166.68,"threshold_percent":75} | 2026-12-12 13:48:07 |
+| 11     | NULL    | Ticket      | 10        | SLA_ESCALATED_LEVEL_3  | {"escalation_level":1} | {"escalation_level":3,"percentage_elapsed":166.68}   | 2026-12-12 13:48:07 |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+(2 satır)

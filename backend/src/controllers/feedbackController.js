@@ -4,20 +4,13 @@ const ticketModel = require('../models/ticketModel');
 const feedbackModel = require('../models/feedbackModel');
 const audit = require('../models/auditModel');
 const { ApiError } = require('../middlewares/errorHandler');
+const { validateFeedbackInput } = require('../utils/feedbackValidation');
 
 exports.createFeedback = async (req, res, next) => {
   try {
-    const rating = Number(req.body && req.body.satisfaction_rating);
-    const comments = req.body && req.body.comments;
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      throw new ApiError(400, 'satisfaction_rating 1 ile 5 arasında tam sayı olmalı');
-    }
-    if (comments !== undefined && comments !== null && typeof comments !== 'string') {
-      throw new ApiError(400, 'comments metin olmalı');
-    }
-    if (typeof comments === 'string' && comments.length > 5000) {
-      throw new ApiError(400, 'comments en fazla 5000 karakter olabilir');
-    }
+    const validation = validateFeedbackInput(req.body);
+    if (!validation.valid) throw new ApiError(400, validation.error);
+    const { rating, comments } = validation;
 
     const result = await withTransaction(async (conn) => {
       const ticket = await ticketModel.findByRef(req.params.id, conn, true);
@@ -35,7 +28,7 @@ exports.createFeedback = async (req, res, next) => {
         ticket_id: ticket.ticket_id,
         user_id: req.user.id,
         satisfaction_rating: rating,
-        comments: comments ? comments.trim() : null
+        comments
       });
       await audit.log(conn, {
         user_id: req.user.id,

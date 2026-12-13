@@ -1,0 +1,14 @@
+CSAT-02 - Puan 0 -> 400
+
+# 2026-12-12 16:55:13
+POST http://localhost:3000/api/tickets/19/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":0}
+--> HTTP 400
+{
+  "success": false,
+  "error": {
+    "status": 400,
+    "message": "satisfaction_rating 1 ile 5 arasında tam sayı olmalı"
+  }
+}

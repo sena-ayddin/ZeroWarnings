@@ -1,0 +1,3 @@
+CSAT-02 - Puan 0 -> 400
+
+Bu ticket için feedback satırı yok; dolayısıyla feedback audit kaydı yok.

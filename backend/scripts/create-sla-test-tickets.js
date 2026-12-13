@@ -1,78 +1,159 @@
-// SLA kabul testleri (SLA-01..04) için test biletleri üretir.
-// Kullanım:  node scripts/create-sla-test-tickets.js          -> 4 bilet ekler
-//            node scripts/create-sla-test-tickets.js --cleanup -> SLA-TEST ile başlayan biletleri siler
-// Bilet "mesai dakikası" olarak istenen yüzdede yaşlandırılır (Pzt-Cum 09-18, İstanbul),
-// hafta sonu / mesai dışı çalıştırılsa bile doğru yüzdeyi verir.
-// Sadece TEST veritabanında çalıştırın (.env içindeki DB_NAME).
+// Creates isolated SLA acceptance-test tickets. Requires a dedicated test DB.
+// Usage: npm run sla:testdata
+// Cleanup: node scripts/create-sla-test-tickets.js --cleanup
 require('dotenv').config();
 const { pool } = require('../src/config/db');
 const slaService = require('../src/services/slaService');
 
-const PREFIX = 'SLA-TEST';
-const PRIORITY = 'High';
-// [kod, hedef yüzde, beklenen sonuç]
-const CASES = [
-  ['01', 50,  'SLA-01: uyarı yok'],
-  ['02', 80,  'SLA-02: SLA_WARNING_75_PERCENT'],
-  ['03', 110, 'SLA-03: SLA_ESCALATED_LEVEL_2'],
-  ['04', 160, 'SLA-04: SLA_ESCALATED_LEVEL_3']
-];
+const PREFIX = 'WP21-SLA-';
+const DB_NAME = process.env.DB_NAME || 'helpdesk_db';
 
-// Şu andan geriye doğru, tam 'minutes' mesai dakikası geçmiş bir başlangıç zamanı bulur.
-function startForBusinessMinutes(minutes, now = new Date()) {
-  let lo = now.getTime() - 60 * 24 * 3600 * 1000; // 60 gün öncesi
-  let hi = now.getTime();
-  for (let i = 0; i < 60; i++) {
-    const mid = Math.floor((lo + hi) / 2);
-    const elapsed = slaService.calculateBusinessMinutes(new Date(mid), now);
-    if (elapsed > minutes) lo = mid; else hi = mid;
+function assertTestDatabase() {
+  if (!/(^|[_-])(test|testing)([_-]|$)/i.test(DB_NAME)) {
+    throw new Error(`Safety stop: DB_NAME="${DB_NAME}" is not clearly a test database. Set DB_NAME=helpdesk_test_db first.`);
   }
-  // saniye yuvarlama: dakikaya yuvarla
-  return new Date(Math.round(hi / 60000) * 60000);
+}
+
+function isWorkingDay(date) {
+  const day = date.getUTCDay(); // date contains Istanbul wall-clock fields as UTC fields
+  return day >= 1 && day <= 5;
+}
+
+function previousWorkingEndpoint(now) {
+  const local = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+  const dayStart = new Date(local);
+  dayStart.setUTCHours(9, 0, 0, 0);
+  const dayEnd = new Date(local);
+  dayEnd.setUTCHours(18, 0, 0, 0);
+
+  if (!isWorkingDay(local) || local < dayStart) {
+    local.setUTCHours(18, 0, 0, 0);
+    do {
+      local.setUTCDate(local.getUTCDate() - 1);
+    } while (!isWorkingDay(local));
+    local.setUTCHours(18, 0, 0, 0);
+    return local;
+  }
+  if (local > dayEnd) local.setTime(dayEnd.getTime());
+  return local;
+}
+
+function subtractBusinessMinutes(now, minutes) {
+  let cursor = previousWorkingEndpoint(now);
+  let remaining = minutes;
+
+  while (remaining > 0) {
+    if (!isWorkingDay(cursor)) {
+      do { cursor.setUTCDate(cursor.getUTCDate() - 1); } while (!isWorkingDay(cursor));
+      cursor.setUTCHours(18, 0, 0, 0);
+    }
+
+    const start = new Date(cursor);
+    start.setUTCHours(9, 0, 0, 0);
+    const available = Math.max(0, (cursor.getTime() - start.getTime()) / 60000);
+
+    if (remaining <= available) {
+      cursor = new Date(cursor.getTime() - remaining * 60000);
+      remaining = 0;
+    } else {
+      remaining -= available;
+      do { cursor.setUTCDate(cursor.getUTCDate() - 1); } while (!isWorkingDay(cursor));
+      cursor.setUTCHours(18, 0, 0, 0);
+    }
+  }
+
+  // Convert Istanbul wall-clock fields back to UTC.
+  return new Date(cursor.getTime() - 3 * 60 * 60 * 1000);
 }
 
 async function cleanup() {
-  const [t] = await pool.query('SELECT ticket_id FROM Tickets WHERE ticket_number LIKE ?', [`${PREFIX}-%`]);
-  const ids = t.map(r => r.ticket_id);
-  if (ids.length) {
-    await pool.query("DELETE FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id IN (?)", [ids]);
-    await pool.query('DELETE FROM Tickets WHERE ticket_id IN (?)', [ids]);
+  assertTestDatabase();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [tickets] = await conn.query(
+      'SELECT ticket_id, sla_policy_id FROM Tickets WHERE ticket_number LIKE ?', [`${PREFIX}%`]
+    );
+    if (tickets.length) {
+      const ids = tickets.map((row) => row.ticket_id);
+      const placeholders = ids.map(() => '?').join(',');
+      await conn.query(
+        `DELETE FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id IN (${placeholders})`, ids
+      );
+      await conn.query(`DELETE FROM Tickets WHERE ticket_id IN (${placeholders})`, ids);
+    }
+    await conn.query('DELETE FROM SLA_Policies WHERE policy_name LIKE ?', [`${PREFIX}%`]);
+    await conn.commit();
+    console.log(`Cleaned ${tickets.length} WP-21 SLA test ticket(s) and their test policies from ${DB_NAME}.`);
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
   }
-  console.log(`${ids.length} test bileti silindi.`);
 }
 
-async function main() {
-  if (process.argv.includes('--cleanup')) return cleanup();
+async function create() {
+  assertTestDatabase();
+  const conn = await pool.getConnection();
+  try {
+    const [[employee]] = await conn.query(
+      "SELECT user_id FROM Users WHERE role = 'Employee' AND is_active = TRUE ORDER BY user_id LIMIT 1"
+    );
+    if (!employee) throw new Error('No active Employee exists in the test database. Run the test seed first.');
 
-  const [[policy]] = await pool.query(
-    'SELECT sla_policy_id, resolution_time_minutes, response_time_minutes FROM SLA_Policies WHERE priority = ? AND is_active = TRUE ORDER BY sla_policy_id LIMIT 1', [PRIORITY]);
-  if (!policy) throw new Error(`${PRIORITY} için aktif SLA politikası yok.`);
-  const [[user]] = await pool.query("SELECT user_id FROM Users WHERE role = 'Employee' ORDER BY user_id LIMIT 1");
-  if (!user) throw new Error('Employee kullanıcı bulunamadı (seed.sql çalıştırıldı mı?).');
-  const total = Number(policy.resolution_time_minutes);
-  const now = new Date();
-  const stamp = now.toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const [[existing]] = await conn.query(
+      'SELECT COUNT(*) AS total FROM Tickets WHERE ticket_number LIKE ?', [`${PREFIX}%`]
+    );
+    if (Number(existing.total) > 0) {
+      throw new Error(`Existing ${PREFIX} tickets found. Run --cleanup before creating another set.`);
+    }
 
-  console.log(`Politika: ${PRIORITY}, çözüm süresi ${total} mesai dk\n`);
-  for (const [code, pct, label] of CASES) {
-    const created = startForBusinessMinutes(total * pct / 100, now);
-    const due = slaService.addBusinessMinutes(created, total);
-    const number = `${PREFIX}-${code}-${stamp}`;
-    const [res] = await pool.query(
-      `INSERT INTO Tickets (ticket_number, user_id, sla_policy_id, title, description, category, priority,
-                            status, request_type, created_at, response_due_at, resolution_due_at)
-       VALUES (?, ?, ?, ?, ?, 'Hardware', ?, 'Open', 'Incident', ?, ?, ?)`,
-      [number, user.user_id, policy.sla_policy_id, `SLA test %${pct}`, `${label} için hazırlanan test bileti`,
-       PRIORITY, created, slaService.addBusinessMinutes(created, Number(policy.response_time_minutes)), due]);
-    const check = slaService.calculateBusinessMinutes(created, now) / total * 100;
-    console.log(`${number}  ticket_id=${res.insertId}  hedef %${pct}  ölçülen %${check.toFixed(1)}  -> ${label}`);
+    const now = new Date();
+    const duration = 120;
+    const cases = [
+      { id: 'SLA-01', elapsed: 60, expected: 'below 75% warning threshold' },
+      { id: 'SLA-02', elapsed: 90, expected: '75% warning threshold' },
+      { id: 'SLA-03', elapsed: 120, expected: '100% Level 2 escalation threshold' },
+      { id: 'SLA-04', elapsed: 180, expected: '150% Level 3 escalation threshold' }
+    ];
+
+    for (const test of cases) {
+      const policyName = `${PREFIX}${test.id}`;
+      const [policyResult] = await conn.query(
+        `INSERT INTO SLA_Policies
+          (policy_name, priority, response_time_minutes, resolution_time_minutes,
+           warning_threshold_percent, escalation_threshold_percent, is_active)
+         VALUES (?, 'High', 30, ?, 75, 100, TRUE)`, [policyName, duration]
+      );
+      const ticketNumber = `${PREFIX}${test.id}-${Date.now()}`;
+      const createdAt = subtractBusinessMinutes(now, test.elapsed);
+      const [ticketResult] = await conn.query(
+        `INSERT INTO Tickets
+          (ticket_number, user_id, assigned_to, sla_policy_id, title, description,
+           category, priority, status, request_type, escalation_level,
+           created_at, sla_warning_sent, is_escalated)
+         VALUES (?, ?, NULL, ?, ?, ?, 'Software', 'High', 'Open', 'Incident', 1, ?, FALSE, FALSE)`,
+        [ticketNumber, employee.user_id, policyResult.insertId,
+          `WP-21 ${test.id}`, `Automated acceptance-test ticket for ${test.id}.`, createdAt]
+      );
+      console.log(`${test.id}: ticket=${ticketNumber}, ticket_id=${ticketResult.insertId}, created_at=${createdAt.toISOString()}, expected=${test.expected}`);
+    }
+    console.log(`Created ${cases.length} test tickets in ${DB_NAME}. Start/restart the API and inspect worker results after its configured scan interval.`);
+    console.log('After evidence is collected, run: node scripts/create-sla-test-tickets.js --cleanup');
+  } finally {
+    conn.release();
   }
-  console.log('\nSLA worker en geç 60 sn içinde bu biletleri işler (API çalışıyor olmalı).');
-  console.log('Kontrol: SELECT ticket_number, sla_warning_sent, is_escalated, escalation_level FROM Tickets WHERE ticket_number LIKE \'SLA-TEST-%\';');
-  console.log("         SELECT entity_id, action FROM Audit_Logs WHERE action LIKE 'SLA_%' ORDER BY log_id DESC;");
 }
 
-if (require.main === module) {
-  main().catch(e => { console.error('Hata:', e.message); process.exitCode = 1; }).finally(() => pool.end());
-}
-module.exports = { startForBusinessMinutes };
+(async () => {
+  try {
+    if (process.argv.includes('--cleanup')) await cleanup();
+    else await create();
+  } catch (error) {
+    console.error('[SLA test data] ERROR:', error.message);
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
+})();

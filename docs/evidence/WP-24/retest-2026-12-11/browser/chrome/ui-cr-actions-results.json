@@ -1,0 +1,66 @@
+{
+  "browser": "chrome",
+  "version": "158.0.8127.88",
+  "executed_at": "2026-12-11T21:55:37.590Z",
+  "results": [
+    {
+      "id": "U-00",
+      "name": "Seed başlangıç durumları",
+      "expected": {
+        "CHG-2001": "Pending/Open",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Pending/Open"
+      },
+      "actual": {
+        "CHG-2001": "Pending/Open",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Pending/Open"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "U-01",
+      "name": "Admin \"Reddet\" CHG-2001 -> Rejected, bilet Closed; diğerleri değişmez",
+      "expected": {
+        "CHG-2001": "Rejected/Closed",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Pending/Open"
+      },
+      "actual": {
+        "CHG-2001": "Rejected/Closed",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Pending/Open"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "U-02",
+      "name": "Admin \"Onayla\" CHG-2003 -> Approved, bilet In Progress",
+      "expected": "Approved/In Progress",
+      "actual": "Approved/In Progress",
+      "status": "PASS"
+    },
+    {
+      "id": "U-03",
+      "name": "Technician \"Başarısız\" CHG-2003 -> Failed, bilet Closed; CHG-2002 değişmez",
+      "expected": {
+        "CHG-2001": "Rejected/Closed",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Failed/Closed"
+      },
+      "actual": {
+        "CHG-2001": "Rejected/Closed",
+        "CHG-2002": "Approved/In Progress",
+        "CHG-2003": "Failed/Closed"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "U-04",
+      "name": "Technician \"Uygulandı\" CHG-2002 -> Implemented, bilet Resolved",
+      "expected": "Implemented/Resolved",
+      "actual": "Implemented/Resolved",
+      "status": "PASS"
+    }
+  ]
+}

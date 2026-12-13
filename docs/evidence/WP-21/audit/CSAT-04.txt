@@ -1,0 +1,3 @@
+CSAT-04 - Ondalıklı / metin puan -> 400
+
+Bu ticket için feedback satırı yok; dolayısıyla feedback audit kaydı yok.

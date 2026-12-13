@@ -1,0 +1,20 @@
+
+> sds-07-it-service-desk@0.3.0 test:csat-validation
+> node scripts/test-csat-validation.js
+
+PASS CSAT rating 1
+PASS CSAT rating 2
+PASS CSAT rating 3
+PASS CSAT rating 4
+PASS CSAT rating 5
+PASS invalid rating rejected: 0
+PASS invalid rating rejected: 6
+PASS invalid rating rejected: 1.5
+PASS invalid rating rejected: 5
+PASS invalid rating rejected: 
+PASS invalid rating rejected: null
+PASS invalid rating rejected: undefined
+PASS invalid rating rejected: NaN
+PASS invalid rating rejected: Infinity
+PASS comments validation
+All CSAT validation unit checks passed.

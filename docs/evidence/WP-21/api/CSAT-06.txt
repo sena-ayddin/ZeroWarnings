@@ -1,0 +1,14 @@
+CSAT-06 - Başkasının ticket'ı -> 403
+
+# 2026-12-12 16:55:13
+POST http://localhost:3000/api/tickets/21/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":4}
+--> HTTP 403
+{
+  "success": false,
+  "error": {
+    "status": 403,
+    "message": "Yalnızca kendi açtığınız bilet için geri bildirim verebilirsiniz"
+  }
+}

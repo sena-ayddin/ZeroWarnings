@@ -1,0 +1,221 @@
+SLA-08 - Mevcut ticket'ın bağlı politikası değişirse API / worker
+
+# 2026-12-12 16:52:21
+POST http://localhost:3000/api/tickets
+Authorization: Bearer <gizlendi: Employee>
+Body: {"title":"WP21 SLA-08 mevcut ticket","description":"WP-21 kabul testi kaydı","category":"Software","priority":"Low"}
+--> HTTP 201
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 13,
+    "ticket_number": "INC-1027",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 1,
+    "title": "WP21 SLA-08 mevcut ticket",
+    "description": "WP-21 kabul testi kaydı",
+    "category": "Software",
+    "priority": "Low",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-12T13:52:21.000Z",
+    "updated_at": null,
+    "first_response_at": null,
+    "response_due_at": "2026-12-14T10:00:00.000Z",
+    "resolution_due_at": "2026-12-15T13:00:00.000Z",
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": false,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "INC-1027",
+      "priority": "Low",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-15T13:00:00.000Z",
+      "totalMinutes": 960,
+      "elapsedMinutes": 0,
+      "remainingMinutes": 960,
+      "percentageElapsed": 0,
+      "slaStatus": "ON_TRACK",
+      "warning": false,
+      "escalated": false
+    }
+  }
+}
+
+# 2026-12-12 16:52:21
+GET http://localhost:3000/api/tickets/13
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 13,
+    "ticket_number": "INC-1027",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 1,
+    "title": "WP21 SLA-08 mevcut ticket",
+    "description": "WP-21 kabul testi kaydı",
+    "category": "Software",
+    "priority": "Low",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T13:19:59.000Z",
+    "updated_at": null,
+    "first_response_at": null,
+    "response_due_at": "2026-12-14T10:00:00.000Z",
+    "resolution_due_at": "2026-12-15T13:00:00.000Z",
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": false,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "INC-1027",
+      "priority": "Low",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-15T11:19:59.000Z",
+      "totalMinutes": 960,
+      "elapsedMinutes": 100.02,
+      "remainingMinutes": 859.98,
+      "percentageElapsed": 10.42,
+      "slaStatus": "ON_TRACK",
+      "warning": false,
+      "escalated": false
+    }
+  }
+}
+
+-- Worker taraması sonrası, API yeniden başlatılmadan:
+
+# 2026-12-12 16:53:21
+GET http://localhost:3000/api/tickets/13
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 13,
+    "ticket_number": "INC-1027",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 1,
+    "title": "WP21 SLA-08 mevcut ticket",
+    "description": "WP-21 kabul testi kaydı",
+    "category": "Software",
+    "priority": "Low",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T13:19:59.000Z",
+    "updated_at": "2026-12-12T13:53:21.000Z",
+    "first_response_at": null,
+    "response_due_at": "2026-12-14T10:00:00.000Z",
+    "resolution_due_at": "2026-12-15T13:00:00.000Z",
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": true,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "INC-1027",
+      "priority": "Low",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-15T11:19:59.000Z",
+      "totalMinutes": 960,
+      "elapsedMinutes": 100.02,
+      "remainingMinutes": 859.98,
+      "percentageElapsed": 10.42,
+      "slaStatus": "ON_TRACK",
+      "warning": false,
+      "escalated": false
+    }
+  }
+}
+
+# 2026-12-12 16:53:21
+GET http://localhost:3000/api/sla/alerts
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "count": 2,
+  "alerts": [
+    {
+      "ticket_id": 8,
+      "ticket_number": "WP21-SLA-SLA-04-1797083225842",
+      "title": "WP-21 SLA-04",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 60,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 75
+    },
+    {
+      "ticket_id": 10,
+      "ticket_number": "WP21-SLA-CANARY-1797083228023",
+      "title": "WP21 CANARY",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 39.98,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 83.34
+    }
+  ]
+}
+
+-- Backend yeniden başlatıldıktan (politika yenilendikten) sonra:
+
+# 2026-12-12 16:53:23
+GET http://localhost:3000/api/tickets/13
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "ticket": {
+    "ticket_id": 13,
+    "ticket_number": "INC-1027",
+    "user_id": 1,
+    "assigned_to": null,
+    "sla_policy_id": 1,
+    "title": "WP21 SLA-08 mevcut ticket",
+    "description": "WP-21 kabul testi kaydı",
+    "category": "Software",
+    "priority": "Low",
+    "status": "Open",
+    "request_type": "Incident",
+    "escalation_level": 1,
+    "created_at": "2026-12-11T13:19:59.000Z",
+    "updated_at": "2026-12-12T13:53:21.000Z",
+    "first_response_at": null,
+    "response_due_at": "2026-12-14T10:00:00.000Z",
+    "resolution_due_at": "2026-12-15T13:00:00.000Z",
+    "resolved_at": null,
+    "closed_at": null,
+    "sla_warning_sent": true,
+    "is_escalated": false,
+    "escalated_at": null,
+    "sla": {
+      "ticketId": "INC-1027",
+      "priority": "Low",
+      "timeZone": "Europe/Istanbul",
+      "slaDeadline": "2026-12-14T06:19:59.000Z",
+      "totalMinutes": 120,
+      "elapsedMinutes": 100.02,
+      "remainingMinutes": 19.98,
+      "percentageElapsed": 83.35,
+      "slaStatus": "WARNING",
+      "warning": true,
+      "escalated": false
+    }
+  }
+}

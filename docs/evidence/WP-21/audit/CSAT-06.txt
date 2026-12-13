@@ -1,0 +1,3 @@
+CSAT-06 - Başkasının ticket'ı -> 403
+
+Bu ticket için feedback satırı yok; dolayısıyla feedback audit kaydı yok.

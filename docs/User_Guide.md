@@ -16,7 +16,7 @@ Install or prepare the following before setup:
 
 - Node.js (a current LTS release) and npm
 - MySQL Server 8.0 or later
-- MySQL Workbench or another MySQL client
+- A MySQL client (Workbench is optional; the command-line `mysql` client can also be used)
 - Git, if cloning the repository
 - A modern browser (Chrome, Edge, or Firefox)
 - VS Code or another code editor (optional)
@@ -44,6 +44,36 @@ SELECT * FROM Tickets;
 The project database is named `helpdesk_db`. The schema includes the main tables `Users`, `SLA_Policies`, `Tickets`, `Change_Requests`, `Audit_Logs`, and `Customer_Feedback`.
 
 **Important:** Do not repeatedly run `seed.sql` against an already seeded database; duplicate-key errors may occur. For a clean reset, use a fresh database and follow the database setup instructions agreed by the team.
+
+### Optional isolated test database (SLA/CSAT)
+
+For SLA/CSAT acceptance testing, use `helpdesk_test_db` so test tickets and feedback do not modify the normal `helpdesk_db` data. The repository contains dedicated test copies of the database scripts:
+
+- `backend/src/db/test-schema.sql` — creates `helpdesk_test_db` and its tables, constraints, and indexes.
+- `backend/src/db/test-seed.sql` — inserts the sample users, SLA policies, tickets, and change requests into `helpdesk_test_db`.
+
+Run these commands from the project root on a machine that has MySQL Server and the MySQL command-line client:
+
+```bash
+mysql -u root -p < backend/src/db/test-schema.sql
+mysql -u root -p < backend/src/db/test-seed.sql
+```
+
+Run `test-schema.sql` first and `test-seed.sql` second. The seed is intended for a fresh test database; do not repeatedly run it against an already seeded database because duplicate-key errors may occur. Verify the target database before proceeding:
+
+```sql
+USE helpdesk_test_db;
+SHOW TABLES;
+SELECT COUNT(*) AS total_users FROM Users;
+```
+
+For scripts and the backend to use the test database, set the following in the local `backend/.env` file before starting the API or running SLA test-data commands:
+
+```env
+DB_NAME=helpdesk_test_db
+```
+
+Restore `DB_NAME=helpdesk_db` when returning to normal development. Keep the real `.env` file private and do not commit it. The presence of these SQL files documents the setup procedure; it does not prove that they have been executed successfully. Record the actual MySQL output and evidence before marking the test-database setup or acceptance tests as PASS.
 
 ## 5. Configure the backend
 
@@ -203,24 +233,49 @@ Authorization: Bearer <token>
 **Port already in use**
 - Stop the process using the configured port or change `PORT` in `.env` and restart the backend.
 
-## 12. Installation verification checklist
+## 12. Clean installation verification record
 
-Complete this checklist on a clean setup and attach screenshots/logs to the team's evidence folder:
+The setup procedure was re-applied in a clean local project folder. The available execution records and screenshots are stored under `docs/evidence/` and the WP-21 evidence package. The following items are supported by the recorded outputs:
 
-- [ ] MySQL Server starts successfully.
-- [ ] `schema.sql` executes successfully.
-- [ ] `seed.sql` executes successfully on a fresh database.
-- [ ] `SHOW TABLES` displays the expected tables.
-- [ ] Backend `.env` is configured locally and is not committed.
-- [ ] `npm install` completes successfully.
-- [ ] `npm run seed:passwords` completes successfully.
-- [ ] `npm run dev` starts the API.
-- [ ] `GET /api/health` returns a healthy response.
-- [ ] Frontend opens through the configured local HTTP server.
-- [ ] Each sample role can sign in and access its permitted workflow.
-- [ ] Smoke test is executed and its real result is recorded.
+| Verification item | Recorded result | Evidence |
+|---|---|---|
+| MySQL database and schema | PASS — MySQL 8.0.46; `helpdesk_test_db` selected and six tables listed | `docs/evidence/WP-21/general/database-setup.sql.txt` |
+| Seed/sample users and SLA policies | PASS — three sample users and four standard SLA policies are visible in the database output | `docs/evidence/WP-21/general/database-setup.sql.txt` |
+| Backend dependency installation | PASS — `npm install` exited with code 0; 97 packages added; audit reported 0 vulnerabilities | `docs/evidence/WP-21/general/npm-install.txt` |
+| Sample password hash generation | PASS — `npm run seed:passwords` exited with code 0 and updated the three sample accounts | `docs/evidence/WP-21/general/seed-passwords.txt` |
+| Backend/API and database health | PASS — `GET http://localhost:3000/api/health` returned HTTP 200, `status: ok`, `database: up` | `docs/evidence/WP-21/general/health-check.txt`, `docs/evidence/WP-21/backend-health.png` |
+| Frontend login and role-based screens | Screenshots are available for Employee, Technician and Administrator workflows in the browser evidence set | `docs/evidence/UI/` and `docs/evidence/WP-24/browser/` |
+| Backend smoke test | See the recorded smoke-test output; use the result in that file rather than assuming success | `docs/evidence/WP-24/api/smoke-test.txt` |
+
+### Reproduction commands
+
+Run commands from the locations specified in the guide. From the repository root, enter the backend folder before running npm commands:
+
+```bash
+cd backend
+npm install
+npm run seed:passwords
+npm run dev
+```
+
+In a second terminal opened in `backend/`, run:
+
+```bash
+npm run test:smoke
+```
+
+The health endpoint can be checked at `http://localhost:3000/api/health`. Start the frontend using a local HTTP server (for example, VS Code Live Server) and open `frontend/login.html` through that server.
+
+### Evidence and security notes
+
+- The recorded database verification uses the isolated `helpdesk_test_db` database. Do not confuse this with the normal development database `helpdesk_db`.
+- The real `backend/.env` file, database password, JWT secret, and authentication tokens must remain local and must not be committed. Only `.env.example` may be included in the repository.
+- Browser screenshots demonstrate the recorded role-based UI flows. Use the corresponding evidence files when reviewing the Employee, Technician, and Administrator sections above.
+- The WP-21 test-data cleanup output is stored at `docs/evidence/WP-21/general/cleanup.txt`. It records the cleanup operation and the post-cleanup table counts returning to the baseline values.
 
 ## 13. Document control
 
-Update this guide whenever installation commands, environment variables, database scripts, routes, or role-based workflows change. Store screenshots and test logs in the project evidence directory and identify the date and project version for each item.
+**Last verification update:** 2026-12-12.  
+**Document owner:** Gülçin Hacıimam.  
 
+Update this guide whenever installation commands, environment variables, database scripts, routes, or role-based workflows change. Keep the supporting terminal outputs and screenshots in `docs/evidence/`, identify the date and project version, and never include secrets or live tokens.

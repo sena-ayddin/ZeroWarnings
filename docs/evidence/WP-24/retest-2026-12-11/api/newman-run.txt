@@ -1,0 +1,246 @@
+newman
+
+SDS-07 Zero Warnings – WP-24 Final Regresyon
+
+❏ 00 – Hazırlık (giriş ve sağlık)
+↳ Health
+  GET http://localhost:3000/api/health [200 OK, 314B, 21ms]
+  ✓  HTTP 200
+  ✓  DB up
+
+↳ Login – Employee
+  POST http://localhost:3000/api/auth/login [200 OK, 562B, 110ms]
+  ✓  HTTP 200
+  ✓  Rol Employee
+
+↳ Login – Technician
+  POST http://localhost:3000/api/auth/login [200 OK, 569B, 85ms]
+  ✓  HTTP 200
+  ✓  Rol Technician
+
+↳ Login – Administrator
+  POST http://localhost:3000/api/auth/login [200 OK, 566B, 82ms]
+  ✓  HTTP 200
+  ✓  Rol Administrator
+
+↳ Login – yanlış şifre (401)
+  POST http://localhost:3000/api/auth/login [401 Unauthorized, 339B, 82ms]
+  ✓  HTTP 401
+
+❏ TC-01 – SLA son tarihi (Medium)
+↳ Employee Medium bilet açar
+  POST http://localhost:3000/api/tickets [201 Created, 1.11kB, 15ms]
+  ✓  HTTP 201
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+  ✓  resolution_due_at atanmış
+  ✓  Medium politika 480 mesai dk
+
+❏ TC-02 – Önceliğe göre SLA süresi
+↳ Employee Low bilet açar
+  POST http://localhost:3000/api/tickets [201 Created, 1.11kB, 8ms]
+  ✓  HTTP 201
+  ✓  Low politika 960 mesai dk
+
+↳ Employee High bilet açar
+  POST http://localhost:3000/api/tickets [201 Created, 1.12kB, 7ms]
+  ✓  HTTP 201
+  ✓  High politika 240 mesai dk
+
+↳ Employee Critical bilet açar
+  POST http://localhost:3000/api/tickets [201 Created, 1.13kB, 8ms]
+  ✓  HTTP 201
+  ✓  Critical politika 120 mesai dk
+
+❏ TC-07 – Employee yetkisi
+↳ Employee kendi biletlerini listeler
+  GET http://localhost:3000/api/tickets [200 OK, 6.27kB, 4ms]
+  ✓  HTTP 200
+
+↳ Employee bilet durumu güncelleyemez (403)
+  PATCH http://localhost:3000/api/tickets/INC-1025/status [403 Forbidden, 379B, 3ms]
+  ✓  HTTP 403
+
+↳ Employee KPI göremez (403)
+  GET http://localhost:3000/api/kpi [403 Forbidden, 367B, 2ms]
+  ✓  HTTP 403
+
+❏ TC-08 / TC-15 – Technician bilet yönetimi
+↳ Technician biletleri listeler
+  GET http://localhost:3000/api/tickets [200 OK, 7.2kB, 3ms]
+  ✓  HTTP 200
+  ✓  En az 1 bilet
+
+↳ Technician Medium bileti In Progress yapar
+  PATCH http://localhost:3000/api/tickets/INC-1025/status [200 OK, 1.16kB, 8ms]
+  ✓  HTTP 200
+  ✓  Teknisyene atandı
+  ✓  first_response_at dolu
+
+❏ TC-09 – Administrator izleme
+↳ Admin KPI raporu
+  GET http://localhost:3000/api/kpi [200 OK, 523B, 5ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+
+↳ Admin SLA uyarıları
+  GET http://localhost:3000/api/sla/alerts [200 OK, 287B, 3ms]
+  ✓  HTTP 200
+  ✓  alerts dizi
+
+❏ TC-11 / TC-12 – CSAT geri bildirimi
+↳ Technician Medium bileti Resolved yapar
+  PATCH http://localhost:3000/api/tickets/INC-1025/status [200 OK, 1.17kB, 6ms]
+  ✓  HTTP 200
+
+↳ TC-12 Geçersiz puan 6 (400)
+  POST http://localhost:3000/api/tickets/INC-1025/feedback [400 Bad Request, 367B, 2ms]
+  ✓  HTTP 400
+
+↳ TC-11 Geçerli puan 5 (201)
+  POST http://localhost:3000/api/tickets/INC-1025/feedback [201 Created, 425B, 7ms]
+  ✓  HTTP 201
+
+↳ Aynı bilete ikinci geri bildirim (409)
+  POST http://localhost:3000/api/tickets/INC-1025/feedback [409 Conflict, 362B, 4ms]
+  ✓  HTTP 409
+
+❏ TC-13 / TC-14 – KPI ve CSAT
+↳ Admin KPI – CSAT ve metrikler
+  GET http://localhost:3000/api/kpi [200 OK, 512B, 4ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+  ✓  average_csat dolu
+  ✓  total_feedback >= 1
+  ✓  KPI alanları
+
+↳ Admin CSAT sonuçları
+  GET http://localhost:3000/api/feedback [200 OK, 431B, 3ms]
+  ✓  HTTP 200
+  ✓  En az 1 kayıt
+
+❏ TC-16 – Employee bilet takibi (FR-02)
+↳ Employee kendi bilet detayını görür
+  GET http://localhost:3000/api/tickets/INC-1027 [200 OK, 1.11kB, 3ms]
+  ✓  HTTP 200
+  ✓  Durum alanı var
+  ✓  SLA durumu var
+
+↳ Employee listesi yalnızca kendi biletleri
+  GET http://localhost:3000/api/tickets [200 OK, 6.34kB, 3ms]
+  ✓  HTTP 200
+  ✓  Tüm biletler bu kullanıcıya ait
+
+❏ TC-17 – Değişiklik talebi açma ve inceleme (FR-04)
+↳ Employee değişiklik talebi açar
+  POST http://localhost:3000/api/change-requests [201 Created, 772B, 8ms]
+  ✓  HTTP 201
+  ✓  Pending
+  ✓  CHG numarası
+
+↳ Admin talepleri listeler
+  GET http://localhost:3000/api/change-requests [200 OK, 2.58kB, 3ms]
+  ✓  HTTP 200
+  ✓  Yeni talep listede
+
+↳ Admin talebi onaylar
+  PATCH http://localhost:3000/api/change-requests/4/status [200 OK, 742B, 8ms]
+  ✓  HTTP 200
+  ✓  Approved
+  ✓  Bilet In Progress
+
+❏ TC-18 – Yetkisiz değişiklik engeli (NFR-07)
+↳ Tokensız bilet listesi (401)
+  GET http://localhost:3000/api/tickets [401 Unauthorized, 375B, 2ms]
+  ✓  HTTP 401
+
+↳ Bozuk token (401)
+  GET http://localhost:3000/api/tickets [401 Unauthorized, 327B, 3ms]
+  ✓  HTTP 401
+
+↳ Employee talep durumunu değiştiremez (403)
+  PATCH http://localhost:3000/api/change-requests/4/status [403 Forbidden, 379B, 3ms]
+  ✓  HTTP 403
+
+↳ Kapalı bilet güncellenemez (409) – önce kapat
+  PATCH http://localhost:3000/api/tickets/INC-1026/status [200 OK, 1.17kB, 6ms]
+  ✓  HTTP 200
+
+↳ Kapalı bilet güncellenemez (409)
+  PATCH http://localhost:3000/api/tickets/INC-1026/status [409 Conflict, 342B, 4ms]
+  ✓  HTTP 409
+
+❏ TC-21 – Teknisyen "Uygulandı" (Approved → Implemented)
+↳ Technician talebi Implemented yapar
+  PATCH http://localhost:3000/api/change-requests/4/status [200 OK, 761B, 6ms]
+  ✓  HTTP 200
+  ✓  Implemented
+  ✓  Bağlı bilet Resolved
+  ✓  completed_at dolu
+
+↳ Implemented talep tekrar değişmez (409)
+  PATCH http://localhost:3000/api/change-requests/4/status [409 Conflict, 367B, 5ms]
+  ✓  HTTP 409
+
+❏ TC-22 – Teknisyen "Başarısız" (Approved → Failed)
+↳ Employee ikinci talebi açar
+  POST http://localhost:3000/api/change-requests [201 Created, 796B, 7ms]
+  ✓  HTTP 201
+
+↳ Onaysız talep Failed yapılamaz (409)
+  PATCH http://localhost:3000/api/change-requests/5/status [409 Conflict, 363B, 4ms]
+  ✓  HTTP 409
+
+↳ Technician onaylayamaz (403)
+  PATCH http://localhost:3000/api/change-requests/5/status [403 Forbidden, 368B, 3ms]
+  ✓  HTTP 403
+
+↳ Admin onaylar
+  PATCH http://localhost:3000/api/change-requests/5/status [200 OK, 766B, 6ms]
+  ✓  HTTP 200
+
+↳ Technician talebi Failed yapar
+  PATCH http://localhost:3000/api/change-requests/5/status [200 OK, 778B, 6ms]
+  ✓  HTTP 200
+  ✓  Failed
+  ✓  Bağlı bilet Closed
+
+❏ NFR-02 – Ana uç nokta yanıt süreleri
+↳ Bilet listesi
+  GET http://localhost:3000/api/tickets [200 OK, 9.16kB, 3ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+
+↳ KPI
+  GET http://localhost:3000/api/kpi [200 OK, 513B, 3ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+
+↳ SLA uyarıları
+  GET http://localhost:3000/api/sla/alerts [200 OK, 287B, 2ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+
+↳ Değişiklik talepleri
+  GET http://localhost:3000/api/change-requests [200 OK, 3.1kB, 3ms]
+  ✓  HTTP 200
+  ✓  Yanıt süresi < 3000 ms (NFR-02)
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                43 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                43 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                80 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1121ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 46.76kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 13ms [min: 2ms, max: 110ms, s.d.: 25ms] │
+└────────────────────────────────────────────────────────────────┘

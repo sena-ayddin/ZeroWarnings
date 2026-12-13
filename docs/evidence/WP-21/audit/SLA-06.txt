@@ -1,0 +1,3 @@
+SLA-06 - SLA alerts rol erişimi
+
+Salt-okunur test; audit kaydı beklenmez.

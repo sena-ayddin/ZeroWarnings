@@ -1,0 +1,95 @@
+SLA-06 - SLA alerts rol erişimi
+
+# 2026-12-12 16:50:42
+GET http://localhost:3000/api/sla/alerts
+Authorization: Bearer <gizlendi: Technician>
+--> HTTP 200
+{
+  "success": true,
+  "count": 2,
+  "alerts": [
+    {
+      "ticket_id": 8,
+      "ticket_number": "WP21-SLA-SLA-04-1797083225842",
+      "title": "WP-21 SLA-04",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 60,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 75
+    },
+    {
+      "ticket_id": 10,
+      "ticket_number": "WP21-SLA-CANARY-1797083228023",
+      "title": "WP21 CANARY",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 39.98,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 83.34
+    }
+  ]
+}
+
+# 2026-12-12 16:50:42
+GET http://localhost:3000/api/sla/alerts
+Authorization: Bearer <gizlendi: Administrator>
+--> HTTP 200
+{
+  "success": true,
+  "count": 2,
+  "alerts": [
+    {
+      "ticket_id": 8,
+      "ticket_number": "WP21-SLA-SLA-04-1797083225842",
+      "title": "WP-21 SLA-04",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 60,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 75
+    },
+    {
+      "ticket_id": 10,
+      "ticket_number": "WP21-SLA-CANARY-1797083228023",
+      "title": "WP21 CANARY",
+      "priority": "High",
+      "status": "Open",
+      "sla_status": "WARNING",
+      "remaining_minutes": 39.98,
+      "escalation_level": 3,
+      "resolution_due_at": null,
+      "percentage_elapsed": 83.34
+    }
+  ]
+}
+
+# 2026-12-12 16:50:42
+GET http://localhost:3000/api/sla/alerts
+Authorization: Bearer <gizlendi: Employee>
+--> HTTP 403
+{
+  "success": false,
+  "error": {
+    "status": 403,
+    "message": "Bu işlem için yetkiniz yok (gerekli rol: Technician, Administrator)"
+  }
+}
+
+# 2026-12-12 16:50:42
+GET http://localhost:3000/api/sla/alerts
+Authorization: (yok)
+--> HTTP 401
+{
+  "success": false,
+  "error": {
+    "status": 401,
+    "message": "Yetkilendirme token'ı gerekli (Authorization: Bearer <token>)"
+  }
+}

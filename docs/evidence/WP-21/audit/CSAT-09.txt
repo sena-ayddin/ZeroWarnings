@@ -1,0 +1,11 @@
+CSAT-09 - KPI total_feedback / average_csat = SQL
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Customer_Feedback' ORDER BY log_id;
++--------+---------+-------------------+-----------+-----------------------------+------------------------------------------+---------------------+
+| log_id | user_id | entity_type       | entity_id | action                      | new_value                                | action_timestamp    |
++--------+---------+-------------------+-----------+-----------------------------+------------------------------------------+---------------------+
+| 28     | 1       | Customer_Feedback | 1         | CUSTOMER_FEEDBACK_SUBMITTED | {"ticket_id":18,"satisfaction_rating":5} | 2026-12-12 13:55:13 |
+| 32     | 1       | Customer_Feedback | 2         | CUSTOMER_FEEDBACK_SUBMITTED | {"ticket_id":22,"satisfaction_rating":4} | 2026-12-12 13:58:25 |
+| 36     | 1       | Customer_Feedback | 3         | CUSTOMER_FEEDBACK_SUBMITTED | {"ticket_id":23,"satisfaction_rating":2} | 2026-12-12 13:58:25 |
++--------+---------+-------------------+-----------+-----------------------------+------------------------------------------+---------------------+
+(3 satır)

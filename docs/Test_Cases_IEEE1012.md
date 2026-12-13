@@ -365,12 +365,12 @@ TC-01 to TC-15 statuses below were confirmed again in the final regression run o
 | TC-14 | Administrator KPI report API | PASS |
 | TC-15 | Technician ticket status update | PASS |
 | TC-16 | Employee views own tickets and status (WP-24) | PASS |
-| TC-17 | Change request submission and review (WP-24) | FAIL (UI) |
+| TC-17 | Change request submission and review (WP-24) | PASS (retest 11.12.2026) |
 | TC-18 | Prevention of unauthorized changes (WP-24) | PASS |
 | TC-19 | Application-level response time (WP-24) | PASS |
-| TC-20 | Browser compatibility and usability checklist (WP-24) | FAIL (UI defects) |
-| TC-21 | Technician "Uygulandı" button (WP-24) | FAIL (UI) |
-| TC-22 | Technician "Başarısız" button (WP-24) | FAIL (UI) |
+| TC-20 | Browser compatibility and usability checklist (WP-24) | PASS – Chrome, Edge (retest 11.12.2026), Firefox (12.12.2026) |
+| TC-21 | Technician "Uygulandı" button (WP-24) | PASS (retest 11.12.2026) |
+| TC-22 | Technician "Başarısız" button (WP-24) | PASS (retest 11.12.2026) |
 | TC-23 | SLA policy change from SLA_Policies (WP-24) | PASS |
 | TC-24 | SLA policy fallback (WP-24) | PASS |
 | TC-25 | Modular structure inspection (WP-24) | PASS |
@@ -730,7 +730,9 @@ remains outstanding.
 **Test Steps:** 1) Employee sends `POST /api/change-requests` with title, description, reason, impact_level, risk_level. 2) Administrator lists requests. 3) Administrator approves. 4) Repeat step 1 through the *Create Ticket → Change Request* form in the browser. 5) Check the list page shows title, impact and risk.  
 **Expected Result:** 201 with status Pending and a CHG number; the request appears in the admin list; approval sets status Approved and the linked ticket to In Progress; the UI form creates the request; the list page shows the request fields.  
 **Actual Result:** API: all steps passed (201 Pending, CHG number, listed, Approved, linked ticket In Progress). UI: the form stays on the page with *"Doğrulama hatası"* (HTTP 400) because it sends `justification / impact / risk` instead of `reason / impact_level / risk_level` (DEF-02). The list page shows "-" for title, impact and risk (DEF-03).  
-**Status:** FAIL (API PASS, UI FAIL – DEF-02, DEF-03)
+**Status (8 December 2026):** FAIL (API PASS, UI FAIL – DEF-02, DEF-03)  
+**Retest (11 December 2026):** After the frontend fix (commit `21925ef`) the form creates the request in Chrome and Edge (B-03 PASS, new CHG-2004 listed) and the list shows title, justification, impact and risk (B-04 PASS). Postman TC-17 requests passed again. Evidence: [evidence/WP-24/retest-2026-12-11/browser/chrome/](evidence/WP-24/retest-2026-12-11/browser/chrome/).  
+**Status:** PASS
 
 ### TC-18 – Prevention of Unauthorized Changes
 
@@ -755,7 +757,9 @@ remains outstanding.
 **Test Steps:** Run checklist items B-01 to B-11 (Section 8.11) in Chrome, Edge and Firefox at 1366×768.  
 **Expected Result:** All items pass in all three browsers.  
 **Actual Result:** Chrome 158 and Edge 158 gave identical results: 6 / 11 PASS. Firefox (manual) gave the same results for the checked items (5 / 10 PASS, B-11 not checked). The failures are application defects (DEF-01 to DEF-04), not browser differences; no browser-specific issue was found.  
-**Status:** FAIL (application defects DEF-01 to DEF-04; browser compatibility itself confirmed in Chrome, Edge and Firefox)
+**Status (8 December 2026):** FAIL (application defects DEF-01 to DEF-04; browser compatibility itself confirmed in Chrome, Edge and Firefox)  
+**Retest (11 December 2026):** Chrome 158 and Edge 158: 11 / 11 PASS. The Employee dashboard no longer shows administrator widgets (DEF-05 closed). Firefox 162.0 (12 December 2026, Selenium + geckodriver): 11 / 11 PASS (see Section 8.14).  
+**Status:** PASS (Chrome, Edge, Firefox)
 
 ### TC-21 – Technician "Uygulandı" Button (Approved → Implemented)
 
@@ -764,7 +768,9 @@ remains outstanding.
 **Test Steps:** 1) API: Technician sends `{"status":"Implemented"}`. 2) Send `Failed` to the same request. 3) UI: log in as Technician, open *Change Requests*, check the buttons on CHG-2002, click **Uygulandı**.  
 **Expected Result:** API 200, request Implemented, linked ticket Resolved, `completed_at` filled; second change 409. UI shows *Uygulandı* and *Başarısız* only on Approved rows and clicking updates CHG-2002 to Implemented.  
 **Actual Result:** API: all expectations met (200 → Implemented, ticket Resolved, completed_at filled, then 409). UI: both buttons are shown only on the Approved row (PASS), but clicking **Uygulandı** shows *"Pending durumundaki talep Implemented durumuna geçirilemez"* and CHG-2002 does not change. The page sends the linked `ticket_id` (3) instead of `change_id` (2), so a different request is targeted (DEF-01). Evidence: [Chrome screenshot](evidence/WP-24/browser/chrome/08-technician-click-implemented.png).  
-**Status:** FAIL (API PASS, UI FAIL – DEF-01)
+**Status (8 December 2026):** FAIL (API PASS, UI FAIL – DEF-01)  
+**Retest (11 December 2026):** Clicking **Uygulandı** on CHG-2002 changed CHG-2002 to Implemented and its ticket to Resolved; no other request changed (B-06 PASS, U-04 PASS) in Chrome and Edge. Evidence: [evidence/WP-24/retest-2026-12-11/browser/chrome/15-technician-click-implemented-final.png](evidence/WP-24/retest-2026-12-11/browser/chrome/15-technician-click-implemented-final.png).  
+**Status:** PASS
 
 ### TC-22 – Technician "Başarısız" Button (Approved → Failed)
 
@@ -772,7 +778,9 @@ remains outstanding.
 **Test Steps:** 1) API: new request; Technician tries `Failed` before approval; Technician tries to approve; Administrator approves; Technician sends `Failed`. 2) UI: same button flow as TC-21.  
 **Expected Result:** 409, 403, 200, then 200 with status Failed and linked ticket Closed.  
 **Actual Result:** API: 409, 403, 200, 200 – status Failed, linked ticket Closed. UI: not clicked separately; the *Başarısız* button uses the same handler and the same wrong identifier as *Uygulandı*, so it is blocked by DEF-01.  
-**Status:** FAIL (API PASS, UI blocked by DEF-01)
+**Status (8 December 2026):** FAIL (API PASS, UI blocked by DEF-01)  
+**Retest (11 December 2026):** UI clicked separately: Administrator approved CHG-2003, then the Technician clicked **Başarısız**; CHG-2003 became Failed and its ticket Closed, while CHG-2002 stayed Approved (U-02, U-03 PASS) in Chrome and Edge. Evidence: [evidence/WP-24/retest-2026-12-11/browser/chrome/14-technician-click-failed.png](evidence/WP-24/retest-2026-12-11/browser/chrome/14-technician-click-failed.png).  
+**Status:** PASS
 
 ### TC-23 – SLA Policy Change in SLA_Policies (Sena's change)
 
@@ -824,13 +832,13 @@ Automated with Playwright ([browser-check.js](evidence/WP-24/scripts/browser-che
 
 ### 8.12 Defects Found in WP-24
 
-| ID | Severity | Summary | Found by | Location |
-|---|---|---|---|---|
-| DEF-01 | High | Change request action buttons (Onayla, Reddet, Uygulandı, Başarısız) send `ticket_id` instead of `change_id`, so the wrong request is updated or 404/409 is returned | TC-21, TC-22, B-06, B-07 | `frontend/change-requests.html` – `item.cr_id ?? item.id ?? item.ticket_id` |
-| DEF-02 | High | Change request form sends `justification`, `impact`, `risk`; API requires `reason`, `impact_level`, `risk_level` → HTTP 400, request cannot be created from the UI | TC-17, B-03 | `frontend/create-ticket.html` – `crPayload` |
-| DEF-03 | Medium | Change request list shows "-" for title, impact and risk (reads `title`, `impact`, `risk`, `justification` instead of `change_title`, `impact_level`, `risk_level`, `reason`) | TC-17, B-04 | `frontend/change-requests.html` |
-| DEF-04 | Medium | CSAT results page shows *"getFeedbackResultsAPI is not defined"*; the function was removed from `api.js` | B-09 | `frontend/js/api.js` (commit `7b979f0`) |
-| DEF-05 | Low | Employee dashboard shows empty KPI cards and an authorization message in the SLA table | TC-20 observation | `frontend/dashboard.html` |
+| ID | Severity | Summary | Found by | Location | Status (11.12.2026) |
+|---|---|---|---|---|---|
+| DEF-01 | High | Change request action buttons (Onayla, Reddet, Uygulandı, Başarısız) send `ticket_id` instead of `change_id`, so the wrong request is updated or 404/409 is returned | TC-21, TC-22, B-06, B-07 | `frontend/change-requests.html` – `item.cr_id ?? item.id ?? item.ticket_id` | Closed – fixed in `21925ef`, verified by retest |
+| DEF-02 | High | Change request form sends `justification`, `impact`, `risk`; API requires `reason`, `impact_level`, `risk_level` → HTTP 400, request cannot be created from the UI | TC-17, B-03 | `frontend/create-ticket.html` – `crPayload` | Closed – fixed in `21925ef`, verified by retest |
+| DEF-03 | Medium | Change request list shows "-" for title, impact and risk (reads `title`, `impact`, `risk`, `justification` instead of `change_title`, `impact_level`, `risk_level`, `reason`) | TC-17, B-04 | `frontend/change-requests.html` | Closed – fixed in `21925ef`, verified by retest |
+| DEF-04 | Medium | CSAT results page shows *"getFeedbackResultsAPI is not defined"*; the function was removed from `api.js` | B-09 | `frontend/js/api.js` (commit `7b979f0`) | Closed – fixed in `6b9437d`, verified by retest |
+| DEF-05 | Low | Employee dashboard shows empty KPI cards and an authorization message in the SLA table | TC-20 observation | `frontend/dashboard.html` | Closed – fixed in `6b9437d`, verified by retest |
 
 DEF-01 to DEF-04 were introduced by the frontend update of 8 December 2026 (commits `08d5d52`, `7b979f0`); the earlier version used `change_id`, `change_title`, `impact_level` and `risk_level`. They are reported to the frontend owner; no application code was changed as part of this test work.
 
@@ -839,15 +847,51 @@ DEF-01 to DEF-04 were introduced by the frontend update of 8 December 2026 (comm
 | Test ID | Description | Requirement(s) | Status |
 |---|---|---|---|
 | TC-16 | Employee views own tickets and status | FR-02 | PASS |
-| TC-17 | Change request submission and review | FR-04, NFR-04 | FAIL (UI – DEF-02, DEF-03) |
+| TC-17 | Change request submission and review | FR-04, NFR-04 | PASS (retest 11.12.2026) |
 | TC-18 | Prevention of unauthorized changes | NFR-07, NFR-03 | PASS |
 | TC-19 | Application-level response time | NFR-02 | PASS |
-| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | FAIL (DEF-01..04) |
-| TC-21 | Technician "Uygulandı" button | FR-04, FR-11 | FAIL (UI – DEF-01) |
-| TC-22 | Technician "Başarısız" button | FR-04, FR-11 | FAIL (UI blocked by DEF-01) |
+| TC-20 | Browser compatibility and usability checklist | NFR-01, NFR-06 | PASS – Chrome, Edge, Firefox (retest) |
+| TC-21 | Technician "Uygulandı" button | FR-04, FR-11 | PASS (retest 11.12.2026) |
+| TC-22 | Technician "Başarısız" button | FR-04, FR-11 | PASS (retest 11.12.2026) |
 | TC-23 | SLA policy change from SLA_Policies | FR-05, FR-06 | PASS |
 | TC-24 | SLA policy fallback | FR-05, NFR-04 | PASS |
 | TC-25 | Modular structure inspection | NFR-05 | PASS |
+
+---
+
+### 8.14 Retest After Defect Fixes (11 December 2026)
+
+**Code version:** `main`, commit `a525757` (includes Senanur Aydın's frontend fixes `21925ef` and `6b9437d`).  
+**Environment:** same as Section 7 (fresh `helpdesk_db` from `schema.sql` + `seed.sql`, MariaDB 10.11, Node.js v22). Chrome 158.0.8127.88 and Edge 158.0.4370.61 via Playwright. Firefox 162.0 via Selenium + geckodriver (12 December 2026).
+
+| Check | Executed | Result | Evidence |
+|---|---|---|---|
+| Newman – Postman collection | 43 requests / 80 assertions | 80 PASS, 0 FAIL | [newman-run.txt](evidence/WP-24/retest-2026-12-11/api/newman-run.txt) |
+| `regression-db-checks.js` | 26 | 26 PASS, 0 FAIL | [regression-db-checks.txt](evidence/WP-24/retest-2026-12-11/api/regression-db-checks.txt) |
+| `npm run test:smoke` | 57 | 57 PASS, 0 FAIL | [smoke-test.txt](evidence/WP-24/retest-2026-12-11/api/smoke-test.txt) |
+| `npm run test:sla` | 1 script | PASS | [test-sla-policies.txt](evidence/WP-24/retest-2026-12-11/api/test-sla-policies.txt) |
+| `npm run test:csat-validation` (new, added by the team) | 1 script | PASS | [test-csat-validation.txt](evidence/WP-24/retest-2026-12-11/api/test-csat-validation.txt) |
+| `browser-check.js` – Chrome | B-01 to B-11 | 11 / 11 PASS | [chrome/results.json](evidence/WP-24/retest-2026-12-11/browser/chrome/results.json) |
+| `browser-check.js` – Edge | B-01 to B-11 | 11 / 11 PASS | [msedge/results.json](evidence/WP-24/retest-2026-12-11/browser/msedge/results.json) |
+| `ui-cr-actions-check.js` – Chrome (Reddet, Onayla, Başarısız, Uygulandı with database check) | 5 | 5 PASS | [chrome/ui-cr-actions-results.json](evidence/WP-24/retest-2026-12-11/browser/chrome/ui-cr-actions-results.json) |
+| `ui-cr-actions-check.js` – Edge | 5 | 5 PASS | [msedge/ui-cr-actions-results.json](evidence/WP-24/retest-2026-12-11/browser/msedge/ui-cr-actions-results.json) |
+| `browser-check-firefox.py checklist` – Firefox 162.0 (12.12.2026) | B-01 to B-11 | 11 / 11 PASS | [firefox/results.json](evidence/WP-24/retest-2026-12-11/browser/firefox/results.json) |
+| `browser-check-firefox.py actions` – Firefox 162.0 (12.12.2026) | 5 | 5 PASS | [firefox/ui-cr-actions-results.json](evidence/WP-24/retest-2026-12-11/browser/firefox/ui-cr-actions-results.json) |
+
+Retested items:
+
+| Item | Chrome | Edge | Firefox |
+|---|---|---|---|
+| B-03 Change request form submits | PASS | PASS | PASS |
+| B-04 List shows title, impact, risk | PASS | PASS | PASS |
+| B-06 *Uygulandı* updates the selected request | PASS | PASS | PASS |
+| B-07 *Onayla* updates the selected request | PASS | PASS | PASS |
+| B-09 CSAT results page loads | PASS | PASS | PASS |
+| TC-17 / TC-21 / TC-22 (UI and API) | PASS | PASS | PASS |
+
+**Firefox note:** Playwright needs its own patched Firefox build, which could not be downloaded in the test environment. The Firefox run therefore used Mozilla Firefox 162.0 (Linux, headless, 1366×768) driven by Selenium 4.55 + geckodriver 0.37.1 with the script `scripts/browser-check-firefox.py`. It performs the same steps and pass rules as `browser-check.js` and `ui-cr-actions-check.js`, on a freshly seeded database for each of the two runs. JavaScript errors were captured through WebDriver BiDi (0 errors).
+
+**Result:** DEF-01 to DEF-05 are closed in Chrome, Edge and Firefox. No new defect was found.
 
 ---
 
@@ -858,3 +902,5 @@ The IEEE 1012 test activities for WP-08 have been completed and documented. TC-0
 Supplementary database verification was completed within the scope described in Section 6.2. Index usage, seed record counts, SLA data consistency, environment separation and backup exports were checked. SQL execution times were recorded, but full application-level performance and reliability verification remain outstanding. NFR-02 and NFR-04 were therefore recorded as Partially Verified at that stage; their final status is given below and in RTM_Updated.md. The original 15 test case results and 26 smoke test results remain unchanged.
 
 **Final status (WP-24, 8 December 2026):** TC-01 to TC-15 were re-executed on the latest code and all 15 passed again. Of the ten new test cases, six passed (TC-16, TC-18, TC-19, TC-23, TC-24, TC-25) and four failed only because of user interface defects (TC-17, TC-20, TC-21, TC-22); the related API behaviour passed in all four. In total 21 of 25 test cases passed. The open defects DEF-01 to DEF-05 are tracked in [Test_Summary_Report.md](Test_Summary_Report.md).
+
+**Retest status (11 December 2026):** After the frontend fixes, TC-17, TC-20, TC-21 and TC-22 passed in Chrome and Edge. All 25 test cases now pass; DEF-01 to DEF-05 are closed. Firefox 162.0 was checked on 12 December 2026: 11 / 11 and 5 / 5 PASS (Section 8.14).

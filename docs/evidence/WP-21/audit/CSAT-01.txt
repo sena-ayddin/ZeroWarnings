@@ -1,0 +1,9 @@
+CSAT-01 - Geçerli puan ve yorum -> 201
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Customer_Feedback' AND entity_id = 1 ORDER BY log_id;
++--------+---------+-------------------+-----------+-----------------------------+-----------+------------------------------------------+---------------------+
+| log_id | user_id | entity_type       | entity_id | action                      | old_value | new_value                                | action_timestamp    |
++--------+---------+-------------------+-----------+-----------------------------+-----------+------------------------------------------+---------------------+
+| 28     | 1       | Customer_Feedback | 1         | CUSTOMER_FEEDBACK_SUBMITTED | NULL      | {"ticket_id":18,"satisfaction_rating":5} | 2026-12-12 13:55:13 |
++--------+---------+-------------------+-----------+-----------------------------+-----------+------------------------------------------+---------------------+
+(1 satır)

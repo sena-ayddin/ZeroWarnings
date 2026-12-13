@@ -1,0 +1,20 @@
+SLA-09 - Eksik/geçersiz süreli politika worker tarafından atlanır
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 14 ORDER BY log_id;
+(0 satır)
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 15 ORDER BY log_id;
+(0 satır)
+
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 16 ORDER BY log_id;
+(0 satır)
+
+-- Kontrol ticket'ı:
+mysql> SELECT log_id, user_id, entity_type, entity_id, action, old_value, new_value, action_timestamp FROM Audit_Logs WHERE entity_type = 'Ticket' AND entity_id = 17 ORDER BY log_id;
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| log_id | user_id | entity_type | entity_id | action                 | old_value              | new_value                                            | action_timestamp    |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+| 16     | NULL    | Ticket      | 17        | SLA_WARNING_75_PERCENT | NULL                   | {"percentage_elapsed":250.01,"threshold_percent":75} | 2026-12-12 13:53:25 |
+| 17     | NULL    | Ticket      | 17        | SLA_ESCALATED_LEVEL_3  | {"escalation_level":1} | {"escalation_level":3,"percentage_elapsed":250.01}   | 2026-12-12 13:53:25 |
++--------+---------+-------------+-----------+------------------------+------------------------+------------------------------------------------------+---------------------+
+(2 satır)

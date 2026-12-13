@@ -85,3 +85,21 @@ For Firefox run `npx playwright install firefox` once.
 5. If the results match Chrome and Edge, change NFR-06 to PASS in RTM_Updated.md.
 
 Alternatively run `node docs/evidence/WP-24/scripts/browser-check.js firefox`, which fills `browser/firefox/` automatically.
+
+## Retest after frontend fixes (11 December 2026)
+
+Code version: `main`, commit `a525757` (includes `21925ef` and `6b9437d`). Folder: [`retest-2026-12-11/`](retest-2026-12-11/).
+
+| Path | What it shows | Result |
+|---|---|---|
+| `retest-2026-12-11/api/newman-run.txt` | Postman collection, 43 requests / 80 assertions | 80 PASS, 0 FAIL |
+| `retest-2026-12-11/api/regression-db-checks.txt`, `.json` | Service and database checks | 26 PASS, 0 FAIL |
+| `retest-2026-12-11/api/smoke-test.txt` | `npm run test:smoke` | 57 PASS, 0 FAIL |
+| `retest-2026-12-11/api/test-sla-policies.txt` | `npm run test:sla` | PASS |
+| `retest-2026-12-11/api/test-csat-validation.txt` | `npm run test:csat-validation` | PASS |
+| `retest-2026-12-11/browser/chrome/`, `msedge/` | `browser-check.js` (B-01..B-11) and `ui-cr-actions-check.js` (U-00..U-04), screenshots 01–15 | 11 / 11 and 5 / 5 PASS in both browsers |
+| `retest-2026-12-11/browser/firefox/` | Firefox 162.0, 12.12.2026, `scripts/browser-check-firefox.py` (Selenium + geckodriver): checklist and change request buttons, screenshots 01–15 | 11 / 11 and 5 / 5 PASS |
+
+`scripts/browser-check-firefox.py` repeats both scripts in Firefox with Selenium, because Playwright's Firefox build could not be downloaded (`python browser-check-firefox.py checklist`, reset the database, then `python browser-check-firefox.py actions`).
+
+`scripts/ui-cr-actions-check.js` clicks *Reddet*, *Onayla*, *Başarısız* and *Uygulandı* in the browser and checks the change request and ticket status in the database after each click.

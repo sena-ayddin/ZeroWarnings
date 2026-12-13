@@ -9,7 +9,8 @@
     "seed:passwords": "node scripts/seed-passwords.js",
     "test:smoke": "node scripts/smoke-test.js",
     "test:sla": "node scripts/test-sla-policies.js",
-    "sla:testdata": "node scripts/create-sla-test-tickets.js"
+    "sla:testdata": "node scripts/create-sla-test-tickets.js",
+    "test:csat-validation": "node scripts/test-csat-validation.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

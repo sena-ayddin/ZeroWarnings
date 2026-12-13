@@ -1,0 +1,14 @@
+CSAT-05 - Açık ticket -> 409
+
+# 2026-12-12 16:55:13
+POST http://localhost:3000/api/tickets/20/feedback
+Authorization: Bearer <gizlendi: Employee>
+Body: {"satisfaction_rating":4}
+--> HTTP 409
+{
+  "success": false,
+  "error": {
+    "status": 409,
+    "message": "Geri bildirim yalnızca çözülmüş veya kapatılmış biletler için verilebilir"
+  }
+}

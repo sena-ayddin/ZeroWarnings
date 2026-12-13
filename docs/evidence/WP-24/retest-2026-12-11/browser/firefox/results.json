@@ -1,0 +1,99 @@
+{
+  "browser": "firefox",
+  "version": "162.0",
+  "driver": "Selenium + geckodriver",
+  "executed_at": "2026-12-12T09:48:21.750644+00:00",
+  "viewport": "1366x768",
+  "headless": true,
+  "results": [
+    {
+      "id": "B-01",
+      "name": "Employee girişi ve ana sayfaya yönlendirme",
+      "expected": "index.html",
+      "actual": "index.html",
+      "status": "PASS",
+      "screenshot": "browser/firefox/01-login.png"
+    },
+    {
+      "id": "B-02",
+      "name": "Incident formu gönderilir ve listede görünür",
+      "expected": "dashboard.html + bilet listede",
+      "actual": "dashboard.html / listede=True",
+      "status": "PASS",
+      "screenshot": "browser/firefox/04-dashboard-after-incident.png"
+    },
+    {
+      "id": "B-03",
+      "name": "Değişiklik talebi formu gönderilir",
+      "expected": "HTTP 201, change-requests.html",
+      "actual": "change-requests.html",
+      "status": "PASS",
+      "screenshot": "browser/firefox/05-create-change-request-result.png"
+    },
+    {
+      "id": "B-04",
+      "name": "Talep listesinde başlık / etki / risk görünür (CHG-2001)",
+      "expected": "Başlık \"E-posta Sunucusu...\" ve etki/risk değerleri",
+      "actual": "CHG-2001 | E-posta Sunucusu TLS Sertifika Güncellemesi Mevcut sertifikanın süresinin dolmak üzere olması ve kesintisiz mail akışı sağlanması. | Medium | Low | P",
+      "status": "PASS",
+      "screenshot": "browser/firefox/06-change-requests-employee.png"
+    },
+    {
+      "id": "B-05",
+      "name": "Technician Approved talepte \"Uygulandı\" ve \"Başarısız\" düğmelerini görür",
+      "expected": "2 düğme",
+      "actual": "2 düğme",
+      "status": "PASS",
+      "screenshot": "browser/firefox/07-change-requests-technician.png"
+    },
+    {
+      "id": "B-06",
+      "name": "\"Uygulandı\" tıklanınca CHG-2002 Implemented olur",
+      "expected": "Implemented",
+      "actual": "Implemented",
+      "status": "PASS",
+      "screenshot": "browser/firefox/08-technician-click-implemented.png"
+    },
+    {
+      "id": "B-07",
+      "name": "\"Onayla\" tıklanınca CHG-2003 Approved olur",
+      "expected": "Approved",
+      "actual": "Approved",
+      "status": "PASS",
+      "screenshot": "browser/firefox/09-admin-click-approve.png"
+    },
+    {
+      "id": "B-08",
+      "name": "Dashboard KPI kartları ve SLA tablosu yüklenir",
+      "expected": "Toplam bilet sayısı görünür",
+      "actual": "kpiTotalTickets=\"6\"",
+      "status": "PASS",
+      "screenshot": "browser/firefox/10-dashboard-admin-kpi.png"
+    },
+    {
+      "id": "B-09",
+      "name": "CSAT sonuçları sayfası yüklenir",
+      "expected": "\"Toplam geri bildirim: N\"",
+      "actual": "Toplam geri bildirim: 0",
+      "status": "PASS",
+      "screenshot": "browser/firefox/11-feedback-results-admin.png"
+    },
+    {
+      "id": "B-10",
+      "name": "CSAT anket sayfası açılır ve form görünür",
+      "expected": "Form ve bilet seçimi görünür",
+      "actual": "1 seçenek",
+      "status": "PASS",
+      "screenshot": "browser/firefox/12-feedback-survey-employee.png"
+    },
+    {
+      "id": "B-11",
+      "name": "Yakalanmamış JavaScript hatası (uncaught exception) yok",
+      "expected": "0 hata",
+      "actual": "0 hata",
+      "status": "PASS",
+      "screenshot": null
+    }
+  ],
+  "jsErrors": []
+}
