@@ -11,10 +11,14 @@ exports.getAlerts = async (req, res, next) => {
       const result = getSlaStatus({
         id: ticket.ticket_id, priority: ticket.priority, createdAt: ticket.created_at
       }, created > now ? created : now);
+      // Worker bir bileti uyardıysa/yükselttiyse (veritabanı bayrakları) anlık hesap eşiğin altında kalsa bile listede kalır.
+      let slaStatus = result.slaStatus;
+      if (Number(ticket.is_escalated)) slaStatus = 'ESCALATED';
+      else if (Number(ticket.sla_warning_sent) && slaStatus === 'ON_TRACK') slaStatus = 'WARNING';
       return {
         ticket_id: ticket.ticket_id, ticket_number: ticket.ticket_number,
         title: ticket.title, priority: ticket.priority, status: ticket.status,
-        sla_status: result.slaStatus, remaining_minutes: result.remainingMinutes,
+        sla_status: slaStatus, remaining_minutes: result.remainingMinutes,
         escalation_level: Number(ticket.escalation_level) || 1,
         resolution_due_at: ticket.resolution_due_at,
         percentage_elapsed: result.percentageElapsed

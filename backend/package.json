@@ -10,7 +10,8 @@
     "test:smoke": "node scripts/smoke-test.js",
     "test:sla": "node scripts/test-sla-policies.js",
     "sla:testdata": "node scripts/create-sla-test-tickets.js",
-    "test:csat-validation": "node scripts/test-csat-validation.js"
+    "test:csat-validation": "node scripts/test-csat-validation.js",
+    "test:alerts": "node scripts/test-sla-alerts.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
