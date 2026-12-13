@@ -4,7 +4,7 @@
 **Project Code:** SDS-07  
 **Document owner:** Gülçin Hacıimam – Quality Assurance & Process Specialist  
 **Version:** 1.0  
-**Status:** Installation steps are documented from the current repository; a clean-machine walkthrough must still be completed before marking this guide as fully verified.
+**Status:** Installation steps are documented from the current repository; Verified (13.12.2026)
 
 ## 1. Purpose
 
